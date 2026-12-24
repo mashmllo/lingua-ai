@@ -19,6 +19,8 @@ from pydantic import BaseModel, ConfigDict, StrictBool, model_validator
 from sqlalchemy import text
 
 from .db import database, migrate
+from . import speech, language
+from starlette.concurrency import run_in_threadpool
 
 TTL = 7 * 86400
 hasher = PasswordHasher()
@@ -83,6 +85,35 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.post("/api/language")
+def analyze_text(message: language.Message):
+    try:
+        return language.describe(message.text)
+    except ValueError:
+        raise HTTPException(422, "Enter words") from None
+
+
+@app.post("/api/speech")
+async def analyze_speech(request: Request):
+    if request.headers.get("x-audio-consent") != "local-once":
+        raise HTTPException(403, "Local processing requires permission")
+    if request.headers.get("content-type") != "application/octet-stream":
+        raise HTTPException(415, "Expected 16 kHz mono PCM")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > speech.LIMIT:
+            raise HTTPException(413, "Maximum 15 seconds")
+        raw.extend(chunk)
+    if len(raw) < 8000 or len(raw) % 2:
+        raise HTTPException(422, "Invalid or short sample")
+    if not speech.capacity.acquire(blocking=False):
+        raise HTTPException(429, "Please retry shortly")
+    try:
+        return await run_in_threadpool(speech.analyze, bytes(raw))
+    finally:
+        speech.capacity.release()
 
 
 @app.middleware("http")

@@ -19,10 +19,12 @@ idna==3.22
 iniconfig==2.3.1
 Mako==1.4.3
 MarkupSafe==3.0.4
+numpy==2.5.5
 opentelemetry-api==1.46.2
 packaging==26.4
 pg8000==1.31.8
 pluggy==1.7.0
+pocketsphinx==5.0.4
 pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
@@ -30,6 +32,7 @@ Pygments==2.21.1
 pytest==9.2.0
 python-dateutil==4.0.0
 scramp==1.5.0
+sounddevice==0.5.6
 SQLAlchemy==2.1.10
 starlette==1.11.2
 truststore==0.10.5

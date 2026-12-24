@@ -14,13 +14,13 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd run demo` and `npm.cmd test`, or ru
 
 The demo prints only fictional fixtures. It does not recognise speech, grade answers, generate audio, run a server or contact a model. The built-in [Node test runner](https://nodejs.org/learn/test-runner/using-test-runner) checks the eligibility policy without package installation.
 
-## Phase 2 on Windows
+## Phase 3 on Windows
 
-Python 3.14.6 and Node 24.19.0 were verified locally. For a fresh checkout use the installed interpreter directly if Windows shortcuts fail.
+Use Python 3.12 and Node 24.19.0. The offline PocketSphinx wheel used here is available for Python 3.12 on Windows. The Phase 2 Python 3.14 environment can stay separate. For a fresh checkout use the commands below, substituting the path to Python 3.12 if the launcher is unavailable.
 
 ```powershell
-& "$env:LOCALAPPDATA\Python\pythoncore-3.14-64\python.exe" -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd ci --prefix apps/web
 npm.cmd run dev
 ```
@@ -38,6 +38,10 @@ npm.cmd run dev
 The API reads shell variables directly. Check /api/health for the database name. The two databases have independent sessions. TEST_DATABASE_URL is for a disposable test database only. PostgreSQL 17 passed local integration tests using pg8000 and a standalone server. The Docker Desktop startup timed out.
 
 Run `npm.cmd --prefix apps/web run test:browser` with the local studio running on port 3000. Playwright uses installed Edge on Windows and Chromium on Linux. It creates and deletes a disposable account in the local demo. Use only a development database. The browser checks cover a keyboard path, saved preferences, account actions, narrow screens and automated accessibility rules. Assistive technology and participant evaluation remain separate work.
+
+### Optional end-to-end speech fixture
+
+The tests accept the upstream [PocketSphinx goforward recording](https://github.com/cmusphinx/pocketsphinx/blob/master/test/data/goforward.raw). Keep this sample outside Git. For the API set LINGUA_TEST_PCM to its absolute path. For the browser set LINGUA_TEST_WAV to a mono 16 kHz signed 16-bit WAV copy. The browser uses a simulated microphone. Without those variables the two recording tests are skipped. Microphone denial and silence tests still run.
 
 ## Working conventions
 

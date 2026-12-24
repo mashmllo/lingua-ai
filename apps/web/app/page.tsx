@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
+import SpeechLab from "./speech-lab";
 
 const pages = [
   "Home",
@@ -308,8 +309,10 @@ export default function Studio() {
                   : "No checks yet in this tab."}
               </>
             )}
+            {page === 2 && <SpeechLab />}
             {(page === 2 || page === 5) && (
               <>
+                <h2>Fictional response checks</h2>
                 <p>
                   {page === 2
                     ? "Imagine the target word is “cup”. Choose a fictional response and see whether it can be evaluated."
@@ -566,8 +569,8 @@ export default function Studio() {
           </article>
         )}
         <footer>
-          Research and education only. This demo uses fictional responses and
-          offers no diagnosis or treatment.
+          Research and education only. Use fictional examples. LINGUA offers no
+          diagnosis or treatment.
         </footer>
       </main>
     </div>

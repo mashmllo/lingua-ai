@@ -7,7 +7,7 @@
   "engines": { "node": "24.19.x" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "test:api": ".venv\\Scripts\\python.exe -m pytest -q",
+    "test:api": ".venv312\\Scripts\\python.exe -m pytest -q",
     "demo": "node scripts/demo.mjs",
     "test": "node --test"
   }

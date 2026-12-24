@@ -6,6 +6,12 @@ Phase 2 runs Next.js and FastAPI locally. The diagram below includes future comp
 
 Registration copies saved guest settings into an account and replaces the guest session. Login verifies an Argon2 hash and issues a fresh session cookie. The server derives ownership from the session on each request. Logout revokes one session. Deleting an account cascades to every linked session. SQLite foreign key enforcement is enabled on each connection. The local demo has no password recovery or external identity provider. Public deployment requires a separate security review including abuse controls and HTTPS.
 
+### Phase 3 processing
+
+Practice captures mono PCM through a browser AudioWorklet at 16 kHz for at most 15 seconds. Stop releases the input device. Analyse sends the in-memory clip to the loopback API with a one-use consent indication. This header records a client choice and does not authenticate a caller. The API limits size and concurrent recognition. The local deployment has no recording store or external inference service. Cancelling after submission cannot recall an already received request.
+
+The [speech module](apps/api/speech.py) produces acoustic observations and an unconfirmed PocketSphinx draft. Only the reviewed text or a separately typed sample reaches the [language module](apps/api/language.py) through the UI. Editing a transcript leaves previously inferred sound boundaries unchanged. Neither endpoint writes to the account database. A future hosted version requires new consent wording and deployment controls.
+
 ## Modular monolith
 
 Use a Next.js/TypeScript web application and one Python/FastAPI backend whose internal modules have explicit boundaries. A module is a responsibility in code; it does not require its own server. This keeps a solo project easier to run and debug while leaving interfaces available for later separation.

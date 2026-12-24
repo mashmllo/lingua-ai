@@ -341,3 +341,37 @@ nav a[aria-current] {
     padding: 4%;
   }
 }
+.lab {
+  padding: 1.25em;
+  background: #e2f1e9;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.lab h2 {
+  margin: 0;
+}
+.lab details {
+  padding: 1em;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  margin: 1em 0;
+}
+.lab summary {
+  font-weight: 650;
+}
+.lab .plot {
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid currentColor;
+  background: white;
+}
+.lab [role="status"]:empty {
+  margin: 0;
+}
+.contrast .lab {
+  background: white;
+  color: black;
+}
+.lab button:disabled {
+  opacity: 0.65;
+}

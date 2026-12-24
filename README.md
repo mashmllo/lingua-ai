@@ -29,7 +29,11 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
-## Run the Phase 2 preview (v0.1.0)
+## Phase 3 · Speech and language
+
+Use the [Python 3.12 setup](docs/development.md) and run `npm.cmd run dev`. Open [Practice](http://127.0.0.1:3000/#practice) and follow [Lesson 3](docs/learning-journal/phase-03.md). Try typing first. Optional recordings stay in memory and go to the local API only when you choose Analyse recording. The bundled recognizer uses US English. Review its draft before analysing the words.
+
+## Phase 2 preview (v0.1.0)
 
 New to speech-language therapy? Begin with [Lesson 1 · What counts as successful communication?](docs/clinical-foundations/01-communication.md).
 

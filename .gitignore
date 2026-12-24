@@ -153,6 +153,9 @@ activemq-data/
 .env
 .envrc
 .venv
+.venv312/
+*.pcm
+*.raw
 env/
 venv/
 ENV/

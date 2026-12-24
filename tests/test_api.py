@@ -77,3 +77,47 @@ def test_account_lifecycle(client):
     client.cookies.set("lingua", first)
     assert client.put("/api/preferences", json=prefs).status_code == 401
     assert client.post("/api/account/login", json=credentials).status_code == 401
+
+
+def test_language_observations(client):
+    original = "Ｔｅａ, tea! 然后不要糖。"
+    result = client.post("/api/language", json={"text": original}).json()
+    assert result["input"] == original
+    assert result["repeated"] == {"tea": 2}
+    assert result["sentence_lengths"] == [2, 5]
+    assert result["concept_overlap"] == 1
+    assert "time or sequence" in result["concepts"]
+    assert "correct" not in result
+    assert client.post("/api/language", json={"text": "..."}).status_code == 422
+
+
+def test_recording_boundaries(client):
+    h = {"content-type": "application/octet-stream"}
+    url = "/api/speech"
+    quiet = bytes(32000)
+    assert client.post(url, headers=h, content=quiet).status_code == 403
+    h["x-audio-consent"] = "local-once"
+    for size, status in [(8001, 422), (200, 422), (480002, 413)]:
+        assert client.post(url, headers=h, content=bytes(size)).status_code == status
+    data = client.post(url, headers=h, content=quiet).json()
+    assert data["recognition"] is None
+    assert data["acoustics"]["median_hz"] is None
+    assert data["acoustics"]["gaps"] == []
+    assert data["status"] == "unavailable"
+
+
+def test_public_sample_if_available():
+    import os
+    from apps.api.speech import analyze
+    if not os.getenv("LINGUA_TEST_PCM"):
+        pytest.skip("Optional PocketSphinx goforward sample")
+    raw = Path(os.environ["LINGUA_TEST_PCM"]).read_bytes()
+    data = analyze(raw)
+    assert data["status"] == "uncertain"
+    assert data["recognition"]["transcript"] == "go forward ten meters"
+    assert len(data["recognition"]["phones"]) > 4
+    assert data["acoustics"]["pitch"]
+    from apps.api.speech import acoustics
+    joined = acoustics(raw + bytes(16000) + raw)
+    assert joined["gaps"]
+    assert joined["articulation_seconds"] < joined["span"]

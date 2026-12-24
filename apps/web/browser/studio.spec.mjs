@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 
+if(process.env.LINGUA_TEST_WAV)   test.use({launchOptions:{args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--use-file-for-fake-audio-capture="+process.env.LINGUA_TEST_WAV+"%noloop"]}});
 test.use({ channel: process.platform === "win32" ? "msedge" : undefined });
 const base = "http://127.0.0.1:3000/";
 
@@ -56,4 +57,35 @@ test("small screen and accessibility checks on every view", async ({page})=>{
     const {violations}=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();
     expect.soft(violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),view).toEqual([]);
   }
+});
+
+test("text works after microphone denial",async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>Promise.reject(new Error("denied"))}));
+  await page.goto(base+"#practice");
+  await page.getByLabel(/Allow one recording/).check();
+  await page.getByRole("button",{name:"Record",exact:true}).click();
+  await expect(page.getByText(/Microphone unavailable/)).toBeVisible();
+  await page.getByRole("button",{name:"Analyse text"}).click();
+  await expect(page.getByText(/4 tokens/)).toBeVisible();
+});
+
+test.describe("optional public speech fixture",()=>{
+  test.skip(!process.env.LINGUA_TEST_WAV,"Set LINGUA_TEST_WAV to the public sample");
+  test("record, review, correct and clear",async({page})=>{
+    await page.goto(base+"#practice");
+    await page.getByLabel(/Allow one recording/).check();
+    await page.getByRole("button",{name:"Record",exact:true}).click();
+    await expect(page.getByText(/Recording · 3 s/)).toBeVisible({timeout:10000});
+    await page.getByText("Stop recording").click();
+    await page.getByText(/Analyse recording/).click();
+    await expect(page.getByText("What the recognizer guessed")).toBeVisible({timeout:15000});
+    await expect(page.locator("#sample")).toHaveValue("go forward ten meters");
+    await expect(page.getByText("What the software found")).toHaveCount(0);
+    await page.locator("#sample").fill("Go forward ten metres");
+    await expect(page.getByRole("paragraph").filter({hasText:"go forward ten meters"})).toBeVisible();
+    await page.getByText("Confirm words and analyse").click();
+    await expect(page.getByText(/Estimated words per minute/)).toBeVisible();
+    await page.getByText("Clear and discard").click();
+    await expect(page.locator("#sample")).toHaveValue("");
+  });
 });
