@@ -1,0 +1,13 @@
+from typing import Protocol
+
+
+class ModelProvider(Protocol):
+    version: str
+
+    async def transcribe(self, audio: bytes, language: str) -> str | None: ...
+
+
+class AudioStore(Protocol):
+    def put(self, owner: str, audio: bytes, expires: int) -> str: ...
+    def get(self, owner: str, key: str) -> bytes: ...
+    def delete(self, owner: str, key: str) -> None: ...

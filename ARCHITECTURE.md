@@ -1,0 +1,73 @@
+# Architecture
+
+Phase 2 runs Next.js and FastAPI locally. The diagram below includes future components. Guest authentication uses a random HttpOnly cookie with a hashed lookup key. Profiles expire after seven days. New sessions trigger expired-row cleanup. SQL migrations run at startup. SQLite is the local default with optional PostgreSQL. Practice history and AAC drafts live in browser memory. Model and audio interfaces have no live provider. The Python eligibility endpoint shares the Phase 1 fixtures.
+
+### Local account lifecycle
+
+Registration copies saved guest settings into an account and replaces the guest session. Login verifies an Argon2 hash and issues a fresh session cookie. The server derives ownership from the session on each request. Logout revokes one session. Deleting an account cascades to every linked session. SQLite foreign key enforcement is enabled on each connection. The local demo has no password recovery or external identity provider. Public deployment requires a separate security review including abuse controls and HTTPS.
+
+## Modular monolith
+
+Use a Next.js/TypeScript web application and one Python/FastAPI backend whose internal modules have explicit boundaries. A module is a responsibility in code; it does not require its own server. This keeps a solo project easier to run and debug while leaving interfaces available for later separation.
+
+```mermaid
+flowchart LR
+    Person[User: text, selections, optional speech] --> Web[Next.js accessible interface]
+    Web --> API[FastAPI: ownership and validation]
+    API --> Session[Session and exercise services]
+    Session --> Policy[Uncertainty and scope policy]
+    Session --> Providers[Speech and language adapters]
+    API --> DB[(PostgreSQL)]
+    API --> Storage[Authorised audio storage adapter]
+    Providers --> External[Optional model provider]
+    Lab[Separate research runner] --> Synthetic[Synthetic or authorised datasets]
+    Lab --> Providers
+```
+
+This is a target data flow, not evidence of deployed services. Audio leaves the browser only after explicit consent, an approved destination and a retention policy exist. Research runs do not silently reuse practice data.
+
+## Boundaries
+
+| Location | Responsibility | Timing |
+| --- | --- | --- |
+| `apps/web/` | Accessible views and interaction state | Phase 2 |
+| `apps/api/` | HTTP, request validation, authentication, ownership | Phase 2 |
+| `lingua/` | Python exercises, sessions, evaluation and provider interfaces | Phase 2 onward |
+| `domains/` | Domain-specific exercise rules behind shared interfaces | Phase 4 onward |
+| `research/` | Reproducible experiments isolated from practice | Phase 10 |
+| `data/synthetic/` | Clearly labelled fictional fixtures | Phase 1 onward |
+| `scripts/` | Local tooling and a small executable teaching model | Phase 1 |
+| `docs/` | Design rationale, evidence and learning notes | Phase 1 onward |
+
+Create modules when used rather than populating empty directories. The Node teaching policy is not a second production backend; the future Python backend must implement and verify the same contract before this example is retired.
+
+## Initial relational schema design
+
+These are proposed entities, not executed migrations.
+
+| Entity | Important fields and relationships |
+| --- | --- |
+| users | UUID primary key; authentication subject; created_at; avoid diagnoses |
+| preferences | user_id FK; language tag; input mode; text size; contrast |
+| consents | UUID; user_id FK; purpose; policy_version; granted_at; revoked_at |
+| exercises | composite identity (exercise_id, version); language; prompt; alternatives; cues; rationale |
+| sessions | UUID; user_id FK; status; started_at; ended_at |
+| responses | UUID; session_id FK; exercise identity/version FK; original input; recognition; interpretation; outcome; uncertainty; policy/model versions |
+| audio_assets | UUID; user_id FK; response_id FK; protected object key; consent_id FK; expires_at; deletion status |
+| experiments | UUID; immutable configuration; seed; dataset manifest/version; source revision; metrics |
+
+Use a uniqueness constraint on authentication subjects and one preferences row per user. Enforce exercise-version references and ownership consistency for linked sessions, responses and audio. Use timezone-aware timestamps. Keep confidence nullable, not zero by default; missing confidence is not certainty. Define deletion to remove response content and objects as well as database pointers; failed object deletion must retry and remain visible.
+
+## Common interfaces
+
+`SpeechRecognizer.transcribe(audio, language)` returns transcript candidates, provider/model version and uncertainty, never a diagnosis. `ResponseEvaluator.evaluate(exercise, confirmed_response)` returns a descriptive task result. `ExerciseRepository.get(id, version)` returns immutable exercise content. `AudioStore.put/get/delete` checks ownership and retention. `SessionService` coordinates these deterministic interfaces before adding autonomous planning.
+
+Use in-memory/test adapters first. Add PostgreSQL migrations, object storage and provider integrations in Phase 2 onward. Add Redis jobs only when real long-running work exists. LangGraph, vector search and MLflow belong to later phases, not foundation dependencies.
+
+## Decisions
+
+1. Prefer a modular monolith to multiple independently deployed services.
+2. Start with deterministic, inspectable behavior before generative orchestration.
+3. Preserve uncertainty and provenance at module boundaries.
+4. Keep AAC accessible without a model provider or a practice score.
+5. Defer exact dependency versions and locking until each application is scaffolded and tested.

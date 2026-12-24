@@ -1,0 +1,9 @@
+CREATE TABLE profiles (
+    token_hash VARCHAR(64) PRIMARY KEY,
+    expires BIGINT NOT NULL,
+    language VARCHAR(12) NOT NULL DEFAULT 'en-SG',
+    mode VARCHAR(16) NOT NULL DEFAULT 'text',
+    large BOOLEAN NOT NULL DEFAULT FALSE,
+    contrast BOOLEAN NOT NULL DEFAULT FALSE,
+    onboarded BOOLEAN NOT NULL DEFAULT FALSE
+)

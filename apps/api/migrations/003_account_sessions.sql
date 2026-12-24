@@ -1,0 +1,1 @@
+ALTER TABLE profiles ADD COLUMN username VARCHAR(32) REFERENCES accounts(username) ON DELETE CASCADE

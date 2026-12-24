@@ -1,0 +1,37 @@
+[
+  {
+    "id": "typed-answer",
+    "response": { "input": { "mode": "text", "value": "cup" }, "recognition": null, "skipped": false },
+    "expected": { "status": "ready_for_evaluation", "reason": "explicit_input_available" }
+  },
+  {
+    "id": "uncertain-transcript",
+    "response": { "input": { "mode": "speech", "value": null }, "recognition": { "transcript": "cap", "status": "uncertain", "providerVersion": "fictional-recognizer-v1" }, "skipped": false },
+    "expected": { "status": "uncertain", "reason": "recognition_needs_confirmation" }
+  },
+  {
+    "id": "failed-recognition",
+    "response": { "input": { "mode": "speech", "value": null }, "recognition": { "transcript": null, "status": "failed", "providerVersion": "fictional-recognizer-v1" }, "skipped": false },
+    "expected": { "status": "uncertain", "reason": "recognition_needs_confirmation" }
+  },
+  {
+    "id": "user-confirmed-transcript",
+    "response": { "input": { "mode": "speech", "value": null }, "recognition": { "transcript": "cup", "status": "confirmed", "providerVersion": "fictional-recognizer-v1" }, "skipped": false },
+    "expected": { "status": "ready_for_evaluation", "reason": "explicit_input_available" }
+  },
+  {
+    "id": "selection-answer",
+    "response": { "input": { "mode": "selection", "value": "item-cup" }, "recognition": null, "skipped": false },
+    "expected": { "status": "ready_for_evaluation", "reason": "explicit_input_available" }
+  },
+  {
+    "id": "user-skipped",
+    "response": { "input": { "mode": "text", "value": null }, "recognition": null, "skipped": true },
+    "expected": { "status": "not_evaluated", "reason": "user_skipped" }
+  },
+  {
+    "id": "empty-answer",
+    "response": { "input": { "mode": "text", "value": "  " }, "recognition": null, "skipped": false },
+    "expected": { "status": "not_evaluated", "reason": "no_response" }
+  }
+]

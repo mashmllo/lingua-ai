@@ -208,6 +208,28 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# LINGUA: frontend output, credentials and local/restricted data
+node_modules/
+test-results/
+playwright-report/
+*.db
+*.db-*
+*.tsbuildinfo
+next-env.d.ts
+.next/
+.env.*
+!.env.example
+data/private/
+data/restricted/
+data/raw/
+recordings/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.webm
+
 # Ruff stuff:
 .ruff_cache/
 

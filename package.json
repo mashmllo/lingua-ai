@@ -1,0 +1,14 @@
+{
+  "name": "lingua-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LINGUA local communication research studio",
+  "engines": { "node": "24.19.x" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test:api": ".venv\\Scripts\\python.exe -m pytest -q",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test"
+  }
+}
