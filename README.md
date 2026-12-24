@@ -29,9 +29,13 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
+## Phase 4 · Guided practice (v0.2.0)
+
+From the project root, run `npm.cmd run dev` after [setup](docs/development.md). Open [Practice](http://127.0.0.1:3000/#practice), choose First check-in or Full practice, then start. Try a hint, type an answer, select an option or confirm a speech transcript. Continue after each response to reach your session summary. Analytics retains the latest completed round in tab memory until refresh. Leaving Practice discards unfinished work. See [Lesson 4](docs/learning-journal/phase-04.md).
+
 ## Phase 3 · Speech and language
 
-Use the [Python 3.12 setup](docs/development.md) and run `npm.cmd run dev`. Open [Practice](http://127.0.0.1:3000/#practice) and follow [Lesson 3](docs/learning-journal/phase-03.md). Try typing first. Optional recordings stay in memory and go to the local API only when you choose Analyse recording. The bundled recognizer uses US English. Review its draft before analysing the words.
+Use the [Python 3.12 setup](docs/development.md) and run `npm.cmd run dev`. Open [Research Lab](http://127.0.0.1:3000/#research-lab) and follow [Lesson 3](docs/learning-journal/phase-03.md). Try typing first. Optional recordings stay in memory and go to the local API only when you choose Analyse recording. The bundled recognizer uses US English. Review its draft before analysing the words.
 
 ## Phase 2 preview (v0.1.0)
 

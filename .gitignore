@@ -227,6 +227,7 @@ data/restricted/
 data/raw/
 recordings/
 *.wav
+!apps/web/public/direction.wav
 *.mp3
 *.m4a
 *.flac

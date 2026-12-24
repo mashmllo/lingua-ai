@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
 import SpeechLab from "./speech-lab";
+import { Practice, Report } from "./practice";
+import type { Observation } from "./exercises";
 
 const pages = [
   "Home",
@@ -68,6 +70,7 @@ async function request(path: string, method = "POST", body?: unknown) {
   return res.json();
 }
 export default function Studio() {
+  const [last, setLast] = useState<Observation[]>([]);
   const [page, setPage] = useState(0),
     [prefs, setPrefs] = useState(defaults),
     [draft, setDraft] = useState(defaults);
@@ -309,33 +312,34 @@ export default function Studio() {
                   : "No checks yet in this tab."}
               </>
             )}
-            {page === 2 && <SpeechLab />}
-            {(page === 2 || page === 5) && (
+            {page === 2 && (
+              <Practice preferred={prefs.mode} complete={setLast} />
+            )}
+            {page === 5 && (
               <>
+                <SpeechLab />
                 <h2>Fictional response checks</h2>
                 <p>
-                  {page === 2
-                    ? "Imagine the target word is “cup”. Choose a fictional response and see whether it can be evaluated."
-                    : "Run a sample through the API. Each case checks how the software handles uncertainty."}
+                  Run a sample through the API. Each case checks how the
+                  software handles uncertainty.
                 </p>
-                {(page === 5
-                  ? examples.map((_, i) => i)
-                  : [prefs.mode === "text" ? 0 : 4, 1, 3, 5]
-                ).map((i) => (
-                  <button key={i} disabled={busy} onClick={() => check(i)}>
-                    {
-                      [
-                        "Typed “cup”",
-                        "Unclear speech “cap”",
-                        "Recognition failed",
-                        "Confirmed “cup”",
-                        "Selected cup",
-                        "Skip",
-                        "Blank response",
-                      ][i]
-                    }
-                  </button>
-                ))}
+                {examples
+                  .map((_, i) => i)
+                  .map((i) => (
+                    <button key={i} disabled={busy} onClick={() => check(i)}>
+                      {
+                        [
+                          "Typed “cup”",
+                          "Unclear speech “cap”",
+                          "Recognition failed",
+                          "Confirmed “cup”",
+                          "Selected cup",
+                          "Skip",
+                          "Blank response",
+                        ][i]
+                      }
+                    </button>
+                  ))}
                 <p role="status">
                   <strong>{result}</strong>
                 </p>
@@ -344,6 +348,12 @@ export default function Studio() {
             )}
             {page === 3 && (
               <>
+                {last.length > 0 ? (
+                  <Report rows={last} />
+                ) : (
+                  <p>Finish a practice session to see its summary here.</p>
+                )}
+                <h2>Research Lab</h2>
                 <p>
                   Fictional checks in this tab. Refreshing clears these counts.
                 </p>

@@ -2,13 +2,26 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 
-if(process.env.LINGUA_TEST_WAV)   test.use({launchOptions:{args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--use-file-for-fake-audio-capture="+process.env.LINGUA_TEST_WAV+"%noloop"]}});
+if (process.env.LINGUA_TEST_WAV)
+  test.use({
+    launchOptions: {
+      args: [
+        "--use-fake-device-for-media-stream",
+        "--use-fake-ui-for-media-stream",
+        "--use-file-for-fake-audio-capture=" +
+          process.env.LINGUA_TEST_WAV +
+          "%noloop",
+      ],
+    },
+  });
 test.use({ channel: process.platform === "win32" ? "msedge" : undefined });
 const base = "http://127.0.0.1:3000/";
 
-test("keyboard access, preferences and local account lifecycle", async ({page}) => {
-  const button = name => page.getByRole("button",{name,exact:true});
-  const username = "demo-" + randomUUID().slice(0,8);
+test("keyboard access, preferences and local account lifecycle", async ({
+  page,
+}) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const username = "demo-" + randomUUID().slice(0, 8);
   const password = randomUUID();
   await page.goto(base);
   await page.keyboard.press("Tab");
@@ -21,13 +34,14 @@ test("keyboard access, preferences and local account lifecycle", async ({page}) 
   await page.getByLabel("Larger text").check();
   await page.getByLabel("High contrast").check();
   await button("Save preferences").click();
-  await expect(page.getByRole("heading",{name:"Dashboard"})).toBeVisible();
-  const settings = () => page.getByRole("link",{name:"Settings",exact:true}).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  const settings = () =>
+    page.getByRole("link", { name: "Settings", exact: true }).click();
   await settings();
   await button("New account").click();
   const fill = async () => {
     await page.getByLabel("Username").fill(username);
-    await page.getByLabel("Password",{exact:true}).fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
   };
   await fill();
   await button("Create account").click();
@@ -39,53 +53,188 @@ test("keyboard access, preferences and local account lifecycle", async ({page}) 
   await expect(button("Sign out")).toBeVisible();
   await expect(page.getByLabel("Larger text")).toBeChecked();
   await expect(page.getByLabel("High contrast")).toBeChecked();
-  page.once("dialog",dialog=>dialog.accept());
+  page.once("dialog", (dialog) => dialog.accept());
   await button("Delete account").click();
   await expect(page.getByText("Get started")).toBeVisible();
 });
 
-test("small screen and accessibility checks on every view", async ({page})=>{
+test("small screen and accessibility checks on every view", async ({
+  page,
+}) => {
   test.setTimeout(90000);
-  await page.setViewportSize({width:320,height:800});
-  await page.goto(base+"#settings");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + "#settings");
   await expect(page.getByText("Local account")).toBeVisible();
-  for(const view of ["Home","Dashboard","Practice","Analytics","AAC","Research Lab","Knowledge","Academy","Onboarding","Settings"]){
-    await page.goto(base+"#"+view.toLowerCase().replace(" ","-"));
-    await expect(page).toHaveTitle(view+" · LINGUA");
+  for (const view of [
+    "Home",
+    "Dashboard",
+    "Practice",
+    "Analytics",
+    "AAC",
+    "Research Lab",
+    "Knowledge",
+    "Academy",
+    "Onboarding",
+    "Settings",
+  ]) {
+    await page.goto(base + "#" + view.toLowerCase().replace(" ", "-"));
+    await expect(page).toHaveTitle(view + " · LINGUA");
     await expect(page.locator("h1")).toBeVisible();
-    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),view).toBeLessThanOrEqual(320);
-    const {violations}=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();
-    expect.soft(violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),view).toEqual([]);
+    expect
+      .soft(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        view,
+      )
+      .toBeLessThanOrEqual(320);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect
+      .soft(
+        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        view,
+      )
+      .toEqual([]);
   }
 });
 
-test("text works after microphone denial",async({page})=>{
-  await page.addInitScript(()=>Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>Promise.reject(new Error("denied"))}));
-  await page.goto(base+"#practice");
+test("text works after microphone denial", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: () => Promise.reject(new Error("denied")),
+    }),
+  );
+  await page.goto(base + "#research-lab");
   await page.getByLabel(/Allow one recording/).check();
-  await page.getByRole("button",{name:"Record",exact:true}).click();
+  await page.getByRole("button", { name: "Record", exact: true }).click();
   await expect(page.getByText(/Microphone unavailable/)).toBeVisible();
-  await page.getByRole("button",{name:"Analyse text"}).click();
+  await page.getByRole("button", { name: "Analyse text" }).click();
   await expect(page.getByText(/4 tokens/)).toBeVisible();
 });
 
-test.describe("optional public speech fixture",()=>{
-  test.skip(!process.env.LINGUA_TEST_WAV,"Set LINGUA_TEST_WAV to the public sample");
-  test("record, review, correct and clear",async({page})=>{
-    await page.goto(base+"#practice");
+test.describe("optional public speech fixture", () => {
+  test.skip(
+    !process.env.LINGUA_TEST_WAV,
+    "Set LINGUA_TEST_WAV to the public sample",
+  );
+  test("record, review, correct and clear", async ({ page }) => {
+    await page.goto(base + "#research-lab");
     await page.getByLabel(/Allow one recording/).check();
-    await page.getByRole("button",{name:"Record",exact:true}).click();
-    await expect(page.getByText(/Recording · 3 s/)).toBeVisible({timeout:10000});
+    await page.getByRole("button", { name: "Record", exact: true }).click();
+    await expect(page.getByText(/Recording · 3 s/)).toBeVisible({
+      timeout: 10000,
+    });
     await page.getByText("Stop recording").click();
     await page.getByText(/Analyse recording/).click();
-    await expect(page.getByText("What the recognizer guessed")).toBeVisible({timeout:15000});
+    await expect(page.getByText("What the recognizer guessed")).toBeVisible({
+      timeout: 15000,
+    });
     await expect(page.locator("#sample")).toHaveValue("go forward ten meters");
     await expect(page.getByText("What the software found")).toHaveCount(0);
     await page.locator("#sample").fill("Go forward ten metres");
-    await expect(page.getByRole("paragraph").filter({hasText:"go forward ten meters"})).toBeVisible();
+    await expect(
+      page.getByRole("paragraph").filter({ hasText: "go forward ten meters" }),
+    ).toBeVisible();
     await page.getByText("Confirm words and analyse").click();
     await expect(page.getByText(/Estimated words per minute/)).toBeVisible();
     await page.getByText("Clear and discard").click();
     await expect(page.locator("#sample")).toHaveValue("");
   });
+});
+
+test("complete a mixed round with support and a break", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + "#practice");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  await hit("Start session");
+  await hit("Choose");
+  await hit("Type");
+  await page.locator("#answer").fill("a mug");
+  await hit("Show hint");
+  await hit("Pause");
+  await hit("Resume");
+  await expect(page.locator("#answer")).toHaveValue("a mug");
+  await hit("Check answer");
+  await expect(page.getByText(/That works too/)).toBeVisible();
+  await hit("Continue");
+  await hit("Apple");
+  await hit("Continue");
+  await hit("Skip");
+  await hit("Continue");
+  await page.locator("#answer").fill("Tea");
+  await hit("Check answer");
+  await hit("Continue");
+  await expect(
+    page.getByText("Word options shown", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText("Everyday request · Partial")).toBeVisible();
+  await expect(page.getByText("Reading · Skipped")).toBeVisible();
+  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await expect(page.getByText("Session summary")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+test("listen and select with the written alternative available", async ({
+  page,
+}) => {
+  await page.goto(base + "#practice");
+  await page.getByLabel(/Understanding messages/).check();
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  await hit("Start session");
+  await hit("Apple");
+  await hit("Continue");
+  await expect(page.getByText("Forward", { exact: true })).toHaveCount(0);
+  await page.locator("audio").evaluate((a) => a.play());
+  await hit("Forward");
+  await expect(page.getByText("That matches the example.")).toBeVisible();
+});
+test.describe("exercise recording", () => {
+  test.skip(!process.env.LINGUA_TEST_WAV, "Public recording required");
+  test("unconfirmed speech can remain uncertain", async ({ page }) => {
+    await page.goto(base + "#practice");
+    const hit = (name) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await hit("Start session");
+    await hit("Speak");
+    await page.getByLabel(/Allow one recording/).check();
+    await hit("Record");
+    await expect(page.getByText(/Recording · 3 s/)).toBeVisible({
+      timeout: 10000,
+    });
+    await hit("Stop recording");
+    await page.getByText(/Analyse recording/).click();
+    await hit("Leave uncertain");
+    await expect(page.getByText(/Left open/)).toBeVisible();
+  });
+});
+
+test("full practice covers all eight activities including written support", async ({
+  page,
+}) => {
+  await page.goto(base + "#practice");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  await page.getByLabel(/Full practice/).check();
+  await hit("Start session");
+  for (const word of [
+    "Cup",
+    "Key",
+    "Apple",
+    "Toothbrush",
+    "Forward",
+    "Library",
+    "Toothpaste",
+    "Tea without sugar",
+  ]) {
+    if (word === "Forward") await hit("Read the instruction");
+    await hit("Choose");
+    await hit(word);
+    await expect(page.getByText("That matches the example.")).toBeVisible();
+    await hit("Continue");
+  }
+  await expect(page.locator(".note")).toHaveCount(8);
+  await expect(page.getByText(/Written instruction/)).toBeVisible();
+  await expect(
+    page.getByText("Matches with support").locator("..").locator("dd"),
+  ).toHaveText("5");
 });

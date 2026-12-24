@@ -1,6 +1,6 @@
 # Lesson 3 · From a breath to a message
 
-Open [Practice](http://127.0.0.1:3000/#practice). You can complete this lesson using typed examples. For the optional microphone experiment, use fictional speech on the local preview. Record for up to 15 seconds. Stop, then choose whether to discard the clip or analyse it locally.
+Open [Research Lab](http://127.0.0.1:3000/#research-lab). You can complete this lesson using typed examples. For the optional microphone experiment, use fictional speech on the local preview. Record for up to 15 seconds. Stop, then choose whether to discard the clip or analyse it locally.
 
 ## Week 5 · How does air turn into “tea”?
 

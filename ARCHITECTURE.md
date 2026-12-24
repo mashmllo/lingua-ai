@@ -12,6 +12,10 @@ Practice captures mono PCM through a browser AudioWorklet at 16 kHz for at most 
 
 The [speech module](apps/api/speech.py) produces acoustic observations and an unconfirmed PocketSphinx draft. Only the reviewed text or a separately typed sample reaches the [language module](apps/api/language.py) through the UI. Editing a transcript leaves previously inferred sound boundaries unchanged. Neither endpoint writes to the account database. A future hosted version requires new consent wording and deployment controls.
 
+### Phase 4 practice
+
+The browser selects a fixed plan and evaluates reviewed answers with deterministic rules in apps/web/app/exercises.ts. Practice uses the local Phase 3 recognition endpoint only for speech. Raw answers stay out of the session report. The mounted page retains the latest completed observations for Analytics. Refresh clears them. This client-side demonstration is unsuitable for trusted scoring or longitudinal comparisons.
+
 ## Modular monolith
 
 Use a Next.js/TypeScript web application and one Python/FastAPI backend whose internal modules have explicit boundaries. A module is a responsibility in code; it does not require its own server. This keeps a solo project easier to run and debug while leaving interfaces available for later separation.

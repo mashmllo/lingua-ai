@@ -44,8 +44,10 @@ const list = (items: string[]) => items.join(", ") || "None found";
 const seconds = (t: Timing) =>
   t.start.toFixed(2) + "–" + t.end.toFixed(2) + " s";
 
-export default function SpeechLab() {
-  const [text, setText] = useState("Tea, no sugar, please.");
+export default function SpeechLab({
+  answer,
+}: { answer?: (text: string, confirmed: boolean) => void } = {}) {
+  const [text, setText] = useState(answer ? "" : "Tea, no sugar, please.");
   const [speech, setSpeech] = useState<Speech | null>(null),
     [summary, setSummary] = useState<Description | null>(null);
   const [state, setState] = useState("idle"),
@@ -189,11 +191,15 @@ export default function SpeechLab() {
     d = speech?.recognition;
   return (
     <section className="lab">
-      <h2>Ordering tea</h2>
-      <p>
-        Ask for tea without sugar. Try typing a request or record a short
-        example in English.
-      </p>
+      {!answer && (
+        <>
+          <h2>Ordering tea</h2>
+          <p>
+            Ask for tea without sugar. Try typing a request or record a short
+            example in English.
+          </p>
+        </>
+      )}
       <label>
         <input
           type="checkbox"
@@ -234,7 +240,13 @@ export default function SpeechLab() {
                 : ""}
       </p>
       {error && <p role="alert">{error}</p>}
-      {a && speech && (
+      {answer && speech && (
+        <p>
+          Recognizer guess · {d?.transcript || "No clear words detected"}. Check
+          the draft before confirming.
+        </p>
+      )}
+      {a && speech && !answer && (
         <>
           <h3>What the microphone picked up</h3>
           <p>
@@ -296,26 +308,41 @@ export default function SpeechLab() {
           </p>
         </>
       )}
-      <label htmlFor="sample">
-        {speech ? "Check or correct the words you said" : "Your typed request"}
-      </label>
-      <textarea
-        id="sample"
-        maxLength={2000}
-        disabled={!stopped || !!clip}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setSummary(null);
-        }}
-      />
-      <button
-        className="button"
-        disabled={!stopped || !!clip || !text.trim()}
-        onClick={() => submit(false)}
-      >
-        {speech ? "Confirm words and analyse" : "Analyse text"}
-      </button>
+      {(!answer || speech) && (
+        <>
+          <label htmlFor="sample">
+            {speech
+              ? "Check or correct the words you said"
+              : "Your typed request"}
+          </label>
+          <textarea
+            id="sample"
+            maxLength={2000}
+            disabled={!stopped || !!clip}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setSummary(null);
+            }}
+          />
+          <button
+            className="button"
+            disabled={!stopped || !!clip || !text.trim()}
+            onClick={() => (answer ? answer(text, true) : submit(false))}
+          >
+            {answer
+              ? "Confirm my answer"
+              : speech
+                ? "Confirm words and analyse"
+                : "Analyse text"}
+          </button>
+          {answer && (
+            <button disabled={!stopped} onClick={() => answer("", false)}>
+              Leave uncertain
+            </button>
+          )}
+        </>
+      )}
       {summary && (
         <div aria-live="polite">
           <h3>What the software found</h3>
