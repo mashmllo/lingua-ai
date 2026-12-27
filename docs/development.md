@@ -14,7 +14,7 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd run demo` and `npm.cmd test`, or ru
 
 The demo prints only fictional fixtures. It does not recognise speech, grade answers, generate audio, run a server or contact a model. The built-in [Node test runner](https://nodejs.org/learn/test-runner/using-test-runner) checks the eligibility policy without package installation.
 
-## Phases 3 and 4 on Windows
+## Phases 3–5 on Windows
 
 Use Python 3.12 and Node 24.19.0. The offline PocketSphinx wheel used here is available for Python 3.12 on Windows. The Phase 2 Python 3.14 environment can stay separate. For a fresh checkout use the commands below, substituting the path to Python 3.12 if the launcher is unavailable.
 

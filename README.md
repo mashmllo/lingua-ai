@@ -29,7 +29,11 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
-## Phase 4 · Guided practice (v0.2.0)
+## Phase 5 · Adaptive coach
+
+After [setup](docs/development.md), run `npm.cmd run dev` and open [Practice](http://127.0.0.1:3000/#practice). Choose **Find a word** or **Understand a message**, then **Start coach**. Each four-item round adjusts the next prompt using transparent rules. The [lesson](docs/learning-journal/phase-05.md) explains the choices. Resume an interrupted coach round in the same tab or clear the last five rounds from Analytics. The coach uses local templates and has no model key requirement.
+
+## Phase 4 · Fixed practice (v0.2.0)
 
 From the project root, run `npm.cmd run dev` after [setup](docs/development.md). Open [Practice](http://127.0.0.1:3000/#practice), choose First check-in or Full practice, then start. Try a hint, type an answer, select an option or confirm a speech transcript. Continue after each response to reach your session summary. Analytics retains the latest completed round in tab memory until refresh. Leaving Practice discards unfinished work. See [Lesson 4](docs/learning-journal/phase-04.md).
 

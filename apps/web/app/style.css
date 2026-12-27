@@ -505,3 +505,35 @@ nav a[aria-current] {
   background: black;
   color: white;
 }
+.coach {
+  background: linear-gradient(115deg, #e0f2e9, #edf5f0);
+  border: 1px solid #b6d6ca;
+}
+.coach fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.7em;
+}
+.coach fieldset label:has(:checked) {
+  background: #174f44;
+  color: white;
+}
+.coach input {
+  accent-color: #e5fcf1;
+}
+.decision {
+  border-left: 4px solid #176853;
+  background: #fff;
+  padding: 0.8em 1em;
+  margin: 1em 0;
+  border-radius: 0 12px 12px 0;
+}
+.decision p {
+  margin: 0.4em 0;
+}
+.contrast .decision {
+  border-color: black;
+}
+.contrast .coach fieldset label:has(:checked) {
+  background: black;
+}

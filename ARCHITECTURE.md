@@ -16,6 +16,12 @@ The [speech module](apps/api/speech.py) produces acoustic observations and an un
 
 The browser selects a fixed plan and evaluates reviewed answers with deterministic rules in apps/web/app/exercises.ts. Practice uses the local Phase 3 recognition endpoint only for speech. Raw answers stay out of the session report. The mounted page retains the latest completed observations for Analytics. Refresh clears them. This client-side demonstration is unsuitable for trusted scoring or longitudinal comparisons.
 
+### Phase 5 adaptive coach
+
+The [coach policy](apps/web/app/coach.ts) builds a pool of English activities from the exercise library and controlled templates. The orchestrator in Practice reuses the fixed activity renderer, speech review, evaluator and profile. The user chooses a goal. Each Continue event commits one observation, recomputes difficulty and picks an unused item. Four observations produce a report and the next plan. The [policy tests](tests/coach.test.mjs) cover both levels, both goals and twenty rotations.
+
+The active checkpoint includes activity IDs, hints, choices shown, mode, listening and reading support and pending feedback. The browser saves it alongside up to five finished reports in sessionStorage. The API returns a session-specific opaque identifier for matching checkpoints on reload. It conveys no API authority. The client reconstructs activities from the library and rejects malformed or stale plans. No draft, transcript, password, cookie or audio enters the checkpoint. This is local demo state. It can be edited by a browser user, is not synchronised across tabs, and must not be used as a trusted clinical record.
+
 ## Modular monolith
 
 Use a Next.js/TypeScript web application and one Python/FastAPI backend whose internal modules have explicit boundaries. A module is a responsibility in code; it does not require its own server. This keeps a solo project easier to run and debug while leaving interfaces available for later separation.

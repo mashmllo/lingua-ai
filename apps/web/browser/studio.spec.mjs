@@ -238,3 +238,80 @@ test("full practice covers all eight activities including written support", asyn
     page.getByText("Matches with support").locator("..").locator("dd"),
   ).toHaveText("5");
 });
+
+test("coach adapts after confirmation and recovers without storing drafts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + "#practice");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  const answer = async (word) => {
+    await page.locator("#answer").fill(word);
+    await hit("Check answer");
+  };
+  await hit("Start coach");
+  await answer("a mug");
+  await page.reload();
+  await hit("Resume coach");
+  await expect(page.getByText(/That works too/)).toBeVisible();
+  await hit("Continue");
+  await answer("key");
+  await hit("Continue");
+  await expect(page.getByText(/Two matches without extra help/)).toBeVisible();
+  await answer("Tea");
+  await hit("Continue");
+  await expect(page.getByText(/Level 1/)).toBeVisible();
+  await hit("Give me a clue");
+  await page.locator("#answer").fill("private draft");
+  await page.reload();
+  await hit("Resume coach");
+  await expect(page.locator("#answer")).toHaveValue("");
+  await expect(page.getByText("It has bristles.")).toBeVisible();
+  await hit("Pause");
+  await hit("Resume");
+  await answer("toothbrush");
+  await hit("Continue");
+  await expect(page.getByText("Coach round complete")).toBeVisible();
+  await expect(page.locator(".note")).toHaveCount(4);
+  await expect(
+    page.getByText("Matches with support").locator("..").locator("dd"),
+  ).toHaveText("1");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await hit("Start next round");
+  await expect(page.getByText("Word finding", { exact: true })).toBeVisible();
+  await page.goto(base + "#analytics");
+  await expect(page.getByText(/Latest round/)).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await hit("Clear coach progress");
+  await page.goto(base + "#practice");
+  await expect(page.getByText("Start coach")).toBeVisible();
+});
+
+test("coach keeps the level after skipped and uncertain responses", async ({
+  page,
+}) => {
+  await page.goto(base + "#practice");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  await page.getByLabel("Understand a message").check();
+  await hit("Start coach");
+  await hit("Apple");
+  await hit("Continue");
+  await hit("Toothpaste");
+  await hit("Continue");
+  await hit("Skip");
+  await hit("Continue");
+  await expect(page.getByText(/Level 2/)).toBeVisible();
+  await hit("Type");
+  await page.locator("#answer").fill("another phrase");
+  await hit("Check answer");
+  await hit("Continue");
+  await expect(page.getByText(/at level 2/)).toBeVisible();
+  await page.goto(base + "#settings");
+  await hit("Delete guest session");
+  await expect(page.getByText("Get started")).toBeVisible();
+  await page.goto(base + "#analytics");
+  await expect(page.getByText("Fixed practice")).toBeVisible();
+  await expect(page.getByText("Coach progress")).toHaveCount(0);
+});

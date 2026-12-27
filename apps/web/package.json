@@ -1,5 +1,6 @@
 {
   "private": true,
+  "type": "module",
   "scripts": {
     "test:browser": "playwright test browser/studio.spec.mjs --workers=1",
     "dev": "next dev --webpack -H 127.0.0.1",

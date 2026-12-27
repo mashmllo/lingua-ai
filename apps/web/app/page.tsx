@@ -17,7 +17,14 @@ import {
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
 import SpeechLab from "./speech-lab";
-import { Practice, Report } from "./practice";
+import { Practice, Report, NextPlan, pool } from "./practice";
+import { restore, goals, type Journal } from "./coach";
+const coachKey = "lingua.coach.v1";
+function forgetCoach() {
+  try {
+    sessionStorage.removeItem(coachKey);
+  } catch {}
+}
 import type { Observation } from "./exercises";
 
 const pages = [
@@ -70,6 +77,25 @@ async function request(path: string, method = "POST", body?: unknown) {
   return res.json();
 }
 export default function Studio() {
+  const [journal, setJournal] = useState<Journal>({ history: [] });
+  const [scope, setScope] = useState("");
+  const [storageMessage, setStorageMessage] = useState("");
+  function saveJournal(j: Journal) {
+    setJournal(j);
+    if (!scope) return;
+    try {
+      sessionStorage.setItem(
+        coachKey,
+        JSON.stringify({ scope, journal: j }, (key, value) =>
+          key === "task" ? { id: value.id } : value,
+        ),
+      );
+    } catch {
+      setStorageMessage(
+        "Storage unavailable. Progress lasts until you reload.",
+      );
+    }
+  }
   const [last, setLast] = useState<Observation[]>([]);
   const [page, setPage] = useState(0),
     [prefs, setPrefs] = useState(defaults),
@@ -107,14 +133,36 @@ export default function Studio() {
             const user = await request("account", "GET");
             if (active) {
               setUsername(user.username || "");
+              setScope(user.practice_scope || "");
+              try {
+                const data = JSON.parse(
+                  sessionStorage.getItem(coachKey) || "null",
+                );
+                if (
+                  data &&
+                  user.practice_scope &&
+                  data.scope === user.practice_scope
+                )
+                  setJournal(restore(JSON.stringify(data.journal), pool));
+                else if (data) forgetCoach();
+              } catch {
+                forgetCoach();
+                setStorageMessage(
+                  "Could not restore this tab’s progress. You can start a fresh round.",
+                );
+              }
               setPrefs(p);
               setDraft(p);
               setReady(true);
             }
           })
-          .catch(() =>
-            setError("Settings are unavailable. The AAC board still works."),
-          ),
+          .catch(() => {
+            setError("Settings are unavailable. The AAC board still works.");
+            setStorageMessage(
+              "Offline practice lasts until you reload. Speech recognition needs the local server.",
+            );
+            setReady(true);
+          }),
       0,
     );
     window.addEventListener("hashchange", navigate);
@@ -304,17 +352,37 @@ export default function Studio() {
                   Explore a fictional example at your own pace.
                 </p>
                 <a className="button" href="#practice">
-                  Start practice <ArrowRight />
+                  {journal.active ? "Return to practice" : "Start practice"}{" "}
+                  <ArrowRight />
                 </a>
+                {journal.active ? (
+                  <p>
+                    Coach · {goals[journal.active.goal]} ·{" "}
+                    {journal.active.rows.length} of 4 complete
+                  </p>
+                ) : (
+                  journal.history[0] && <NextPlan round={journal.history[0]} />
+                )}
                 <h2>Recent checks</h2>
                 {history.length
                   ? history.slice(0, 5).map((s, i) => <p key={i}>{s}</p>)
                   : "No checks yet in this tab."}
               </>
             )}
-            {page === 2 && (
-              <Practice preferred={prefs.mode} complete={setLast} />
+            {page === 2 && storageMessage && (
+              <p role="status">{storageMessage}</p>
             )}
+            {page === 2 &&
+              (ready ? (
+                <Practice
+                  preferred={prefs.mode}
+                  complete={setLast}
+                  journal={journal}
+                  save={saveJournal}
+                />
+              ) : (
+                <p role="status">Preparing practice…</p>
+              ))}
             {page === 5 && (
               <>
                 <SpeechLab />
@@ -348,6 +416,42 @@ export default function Studio() {
             )}
             {page === 3 && (
               <>
+                {(journal.active || journal.history.length > 0) && (
+                  <section>
+                    <h2>Coach progress</h2>
+                    {journal.active && (
+                      <a href="#practice">
+                        Resume {goals[journal.active.goal]} ·{" "}
+                        {journal.active.rows.length} of 4 complete
+                      </a>
+                    )}
+                    {journal.history.map((r, i) => (
+                      <details className="note" key={i}>
+                        <summary>
+                          {i === 0 ? "Latest round" : i + " round(s) earlier"} ·{" "}
+                          {goals[r.goal]}
+                        </summary>
+                        <Report rows={r.rows} coach />
+                        {i === 0 && <NextPlan round={r} />}
+                      </details>
+                    ))}
+                    <button
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Clear this tab’s coach progress and any unfinished round?",
+                          )
+                        ) {
+                          forgetCoach();
+                          setJournal({ history: [] });
+                        }
+                      }}
+                    >
+                      Clear coach progress
+                    </button>
+                  </section>
+                )}
+                <h2>Fixed practice</h2>
                 {last.length > 0 ? (
                   <Report rows={last} />
                 ) : (
@@ -487,6 +591,7 @@ export default function Studio() {
                               "POST",
                               data,
                             );
+                            forgetCoach();
                             location.reload();
                           });
                         }}
@@ -548,6 +653,7 @@ export default function Studio() {
                       onClick={() =>
                         run(async () => {
                           await request("session", "DELETE");
+                          forgetCoach();
                           location.replace("/");
                         })
                       }
@@ -565,6 +671,7 @@ export default function Studio() {
                           )
                             run(async () => {
                               await request("account", "DELETE");
+                              forgetCoach();
                               location.replace("/");
                             });
                         }}

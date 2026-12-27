@@ -2,7 +2,17 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Lightbulb, Pause, Play } from "lucide-react";
 import SpeechLab from "./speech-lab";
-import { evaluate, plans, profile, select } from "./exercises";
+import { evaluate, library, plans, profile, select } from "./exercises";
+import {
+  adapt,
+  makePool,
+  goals,
+  nextTask,
+  recommend,
+  lengthOfRound,
+} from "./coach";
+import type { Journal, Round, Step, Goal } from "./coach";
+export const pool = makePool(library);
 import type { Exercise, Mode, Observation, Outcome } from "./exercises";
 
 const titles = {
@@ -26,7 +36,13 @@ const pictures: Record<string, string> = {
   Pear: "🍐",
 };
 
-export function Report({ rows }: { rows: Observation[] }) {
+export function Report({
+  rows,
+  coach = false,
+}: {
+  rows: Observation[];
+  coach?: boolean;
+}) {
   const p = profile(rows);
   return (
     <section className="report">
@@ -72,8 +88,10 @@ export function Report({ rows }: { rows: Observation[] }) {
         </div>
       ))}
       <p>
-        No answers or audio are saved in your account. Refreshing clears this
-        summary.
+        No answers or audio are saved in your account.{" "}
+        {coach
+          ? "Coach progress stays in this tab until you clear it or sign out."
+          : "Refreshing clears this summary."}
       </p>
     </section>
   );
@@ -84,21 +102,39 @@ function Activity({
   preferred,
   done,
   paused,
+  resume,
+  checkpoint,
+  offer,
 }: {
   task: Exercise;
   preferred: string;
   done: (row: Observation) => void;
   paused: boolean;
+  resume?: Step;
+  checkpoint?: (step: Step) => void;
+  offer?: boolean;
 }) {
   const choose = task.method === "choose" || preferred === "selection";
-  const [mode, setMode] = useState<Mode>(choose ? "selection" : "typed");
+  const [mode, setMode] = useState<Mode>(
+    resume?.mode ?? (choose ? "selection" : "typed"),
+  );
   const [value, setValue] = useState("");
-  const [hints, setHints] = useState(0);
-  const [read, setRead] = useState(false);
-  const [heard, setHeard] = useState(false);
+  const [hints, setHints] = useState(resume?.hints ?? 0);
+  const [read, setRead] = useState(resume?.read ?? false);
+  const [heard, setHeard] = useState(resume?.heard ?? false);
   const [failed, setFailed] = useState(false);
-  const [choicesSeen, setChoicesSeen] = useState(choose);
-  const [row, setRow] = useState<Observation | null>(null);
+  const [choicesSeen, setChoicesSeen] = useState(resume?.choicesSeen ?? choose);
+  const [row, setRow] = useState<Observation | null>(resume?.row ?? null);
+  useEffect(() => {
+    checkpoint?.({
+      mode,
+      hints,
+      read,
+      heard,
+      choicesSeen,
+      row: row ?? undefined,
+    });
+  }, [mode, hints, read, heard, choicesSeen, row]);
   const listening = task.id === "listen";
   const enabled = !listening || read || heard;
   function finish(answer: string, confirmed = true, skip = false) {
@@ -149,6 +185,12 @@ function Activity({
       )}
       {task.passage && !listening && <blockquote>{task.passage}</blockquote>}
       <h3>{task.prompt}</h3>
+      {offer && enabled && !hints && (
+        <p className="hint">
+          Want a clue before answering?{" "}
+          <button onClick={() => setHints(1)}>Give me a clue</button>
+        </p>
+      )}
       {listening && (
         <>
           {!failed && (
@@ -247,51 +289,150 @@ function Activity({
 export function Practice({
   preferred,
   complete,
+  journal,
+  save,
 }: {
   preferred: string;
   complete: (rows: Observation[]) => void;
+  journal: Journal;
+  save: (j: Journal) => void;
 }) {
+  const [coaching, setCoaching] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const previous = journal.history[0];
+  const [goal, setGoal] = useState<Goal>(previous?.goal ?? "words");
+  const active = journal.active;
+  const start =
+    previous && previous.goal === goal
+      ? recommend(previous)
+      : { goal, level: 1 as const, offset: 0 };
   const [plan, setPlan] = useState<keyof typeof plans>("baseline");
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
   const [rows, setRows] = useState<Observation[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
-  const tasks = select(plan),
-    task = tasks[rows.length];
+  const guided = coaching ? active : undefined;
+  const tasks = select(plan);
+  const count = guided?.rows.length ?? rows.length;
+  const total = guided ? lengthOfRound : tasks.length;
+  const task = guided ? nextTask(guided, pool) : tasks[count];
+  const decision = guided ? adapt(guided, guided.rows) : undefined;
+  function launch(round: Round) {
+    save({ ...journal, active: round });
+    setPaused(false);
+    setCoaching(true);
+    setRunning(true);
+    setFinished(false);
+  }
   useEffect(() => {
-    if (running) heading.current?.focus();
-  }, [rows, running, paused]);
+    if (running || finished) heading.current?.focus();
+  }, [count, running, paused, finished]);
+  if (finished && previous)
+    return (
+      <>
+        <h2 tabIndex={-1} ref={heading}>
+          Coach round complete
+        </h2>
+        <Report rows={previous.rows} coach />
+        <NextPlan round={previous} />
+        <button
+          className="button"
+          onClick={() => launch({ ...recommend(previous), rows: [] })}
+        >
+          Start next round
+        </button>
+        <button onClick={() => setFinished(false)}>
+          Choose another session
+        </button>
+      </>
+    );
   if (!running)
     return (
-      <section className="round">
-        <h2>Choose a session</h2>
-        <p>
-          Take your time. Type, speak or choose an answer. You can ask for
-          hints, pause or skip.
-        </p>
-        <fieldset>
-          <legend>Practice goal</legend>
-          {Object.entries(titles).map(([k, title]) => (
-            <label key={k}>
-              <input
-                type="radio"
-                name="plan"
-                checked={k === plan}
-                onChange={() => setPlan(k as keyof typeof plans)}
-              />
-              {title} · {plans[k].length} activities
-            </label>
-          ))}
-        </fieldset>
-        <p>{tasks.map((t) => t.type).join(" · ")}</p>
-        <button className="button" onClick={() => setRunning(true)}>
-          Start session <ArrowRight />
-        </button>
-        <p>
-          For the recording and text tools, open the{" "}
-          <a href="#research-lab">Research Lab</a>.
-        </p>
-      </section>
+      <>
+        <section className="round coach">
+          <h2>LINGUA Coach</h2>
+          {active ? (
+            <>
+              <p>
+                {goals[active.goal]} · Activity {active.rows.length + 1} of{" "}
+                {lengthOfRound}. Your previous hints and completed answers are
+                counted. Unsubmitted text and recordings are discarded.
+              </p>
+              <button className="button" onClick={() => launch(active)}>
+                Resume coach
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm("Discard the unfinished coach round?"))
+                    save({ history: journal.history });
+                }}
+              >
+                Discard round
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                Choose a goal. I’ll pick four activities and explain each choice
+                as you go.
+              </p>
+              <fieldset>
+                <legend>Coach goal</legend>
+                {Object.keys(goals).map((k) => (
+                  <label key={k}>
+                    <input
+                      type="radio"
+                      name="coachGoal"
+                      checked={goal === k}
+                      onChange={() => setGoal(k as Goal)}
+                    />
+                    {k === "words" ? "Find a word" : "Understand a message"}
+                  </label>
+                ))}
+              </fieldset>
+              {previous?.goal === goal && <NextPlan round={previous} />}
+              <button
+                className="button"
+                onClick={() => launch({ ...start, rows: [] })}
+              >
+                Start coach <ArrowRight />
+              </button>
+            </>
+          )}
+          <small>
+            Progress stays in this tab. You can clear it in Analytics.
+          </small>
+        </section>
+        <section className="round">
+          <h2>Choose a session</h2>
+          <p>
+            Take your time. Type, speak or choose an answer. You can ask for
+            hints, pause or skip.
+          </p>
+          <fieldset>
+            <legend>Practice goal</legend>
+            {Object.entries(titles).map(([k, title]) => (
+              <label key={k}>
+                <input
+                  type="radio"
+                  name="plan"
+                  checked={k === plan}
+                  onChange={() => setPlan(k as keyof typeof plans)}
+                />
+                {title} · {plans[k].length} activities
+              </label>
+            ))}
+          </fieldset>
+          <p>{tasks.map((t) => t.type).join(" · ")}</p>
+          <button className="button" onClick={() => setRunning(true)}>
+            Start session <ArrowRight />
+          </button>
+          <p>
+            For the recording and text tools, open the{" "}
+            <a href="#research-lab">Research Lab</a>.
+          </p>
+        </section>
+      </>
     );
   if (!task)
     return (
@@ -315,14 +456,17 @@ export function Practice({
     <section className="round">
       <div className="progress">
         <span>
-          Activity {rows.length + 1} of {tasks.length}
+          Activity {count + 1} of {total}
         </span>
-        <progress
-          aria-label="Activities completed"
-          value={rows.length}
-          max={tasks.length}
-        />
+        <progress aria-label="Activities completed" value={count} max={total} />
       </div>
+      {guided && !paused && (
+        <p className="decision">
+          Coach · {goals[guided.goal]} · Level {decision.level}
+          <br />
+          {decision.reason}
+        </p>
+      )}
       <h2 tabIndex={-1} ref={heading}>
         {paused ? "Take a break" : task.type}
       </h2>
@@ -331,7 +475,29 @@ export function Practice({
         task={task}
         preferred={preferred}
         paused={paused}
+        offer={decision?.offer}
+        resume={guided?.step}
+        checkpoint={
+          guided
+            ? (step) => save({ ...journal, active: { ...guided, step } })
+            : undefined
+        }
         done={(row) => {
+          if (guided) {
+            const updated = {
+              ...guided,
+              rows: [...guided.rows, row],
+              step: undefined,
+            };
+            if (updated.rows.length === total) {
+              save({ history: [updated, ...journal.history].slice(0, 5) });
+              setGoal(guided.goal);
+              setFinished(true);
+              setRunning(false);
+              setCoaching(false);
+            } else save({ ...journal, active: updated });
+            return;
+          }
           const updated = [...rows, row];
           setRows(updated);
           if (updated.length === tasks.length) complete(updated);
@@ -352,6 +518,10 @@ export function Practice({
         <button
           onClick={() => {
             if (confirm("End this round and discard its progress?")) {
+              if (guided) {
+                save({ history: journal.history });
+                setCoaching(false);
+              }
               setRunning(false);
               setPaused(false);
               setRows([]);
@@ -362,9 +532,24 @@ export function Practice({
         </button>
       </div>
       <small>
-        Stay on Practice to keep this round. Leaving discards unfinished
-        activities.
+        {guided
+          ? "You can return to this round in Practice. Draft answers and recordings are cleared when you leave."
+          : "Stay on Practice to keep this round. Leaving discards unfinished activities."}
       </small>
     </section>
+  );
+}
+
+export function NextPlan({ round }: { round: Round }) {
+  const next = { ...recommend(round), rows: [] };
+  return (
+    <div className="decision">
+      <strong>Next round · {goals[next.goal]}</strong>
+      <p>
+        Start with {nextTask(next, pool).type.toLowerCase()} at level{" "}
+        {next.level}. {adapt(round, round.rows).reason} The following three
+        activities depend on your responses.
+      </p>
+    </div>
   );
 }

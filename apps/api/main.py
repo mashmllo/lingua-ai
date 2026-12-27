@@ -162,8 +162,11 @@ def issue(conn, response, tasks, username=None):
 @app.get("/api/account")
 def account(request: Request):
     with app.state.engine.connect() as conn:
-        return {"username": conn.scalar(text(
-            "SELECT username FROM profiles WHERE token_hash=:key AND expires>:now"), current(request))}
+        params = current(request)
+        row = conn.execute(text(
+            "SELECT username FROM profiles WHERE token_hash=:key AND expires>:now"), params).first()
+        return {"username": row.username if row else None,
+                "practice_scope": digest("practice:" + params["key"]) if row else None}
 
 
 @app.post("/api/account/{action}")

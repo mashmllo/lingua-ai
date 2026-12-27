@@ -7,9 +7,9 @@ The [original supplied roadmap](docs/planning/original-roadmap.md) is preserved 
 | 1 | 1–2 | Scope, research, architecture, tooling and first theory lesson | Local setup verified |
 | 2 | 3–4 | FastAPI and Next.js studio | v0.1.0 local milestone verified |
 | 3 | 5–6 | Speech and language adapters with provenance | Local baseline, see [Lesson 3](docs/learning-journal/phase-03.md) |
-| 4 | 7–8 | Exercise engine and aphasia-oriented synthetic demo | Next |
-| 5 | 9–10 | Constrained autonomous session workflow | Next |
-| 6 | 11–12 | Functional scenarios and independent AAC board | Planned |
+| 4 | 7–8 | Exercise engine and aphasia-oriented synthetic demo | [Local demo](docs/learning-journal/phase-04.md) |
+| 5 | 9–10 | Constrained autonomous session workflow | [Local rule-based coach](docs/learning-journal/phase-05.md) |
+| 6 | 11–12 | Functional scenarios and independent AAC board | Next |
 | 7 | 13–14 | Versioned evidence ingestion and retrieval | Planned |
 | 8 | 15–16 | Mandarin and code-switching research prototype | Planned |
 | 9 | 17–18 | Extended domains and educational Academy | Optional expansion |
