@@ -1,0 +1,77 @@
+[
+  {
+    "pmid": "31397288",
+    "doi": "10.1016/S1474-4422(19)30192-9",
+    "authors": "Palmer R et al.",
+    "date": "2019-09",
+    "title": "Self-managed, computerised speech and language therapy for patients with chronic aphasia post-stroke compared with usual care or attention control (Big CACTUS): a multicentre, single-blinded, randomised controlled trial",
+    "design": "Randomised controlled trial",
+    "population": "Adults with chronic aphasia after stroke",
+    "intervention": "Self-managed computer word practice alongside usual care versus usual care or an attention control",
+    "limitation": "The naming task used personally relevant trained words. This trial did not evaluate LINGUA.",
+    "outcomes": [
+      {
+        "topic": "naming",
+        "measure": "Finding practised words at six months",
+        "direction": "benefit",
+        "finding": "Participants improved more at naming words they had practised than participants in either comparison group."
+      },
+      {
+        "topic": "conversation",
+        "measure": "Rated conversation at six months",
+        "direction": "unclear",
+        "finding": "The trial did not show that additional computer practice improved conversation compared with the other groups."
+      }
+    ],
+    "permission": "bibliography-and-original-notes",
+    "status": "educational"
+  },
+  {
+    "pmid": "28256356",
+    "doi": "10.1016/S0140-6736(17)30067-3",
+    "authors": "Breitenstein C et al.",
+    "date": "2017-04",
+    "title": "Intensive speech and language therapy in patients with chronic aphasia after stroke: a randomised, open-label, blinded-endpoint, controlled trial in a health-care setting",
+    "design": "Randomised controlled trial",
+    "population": "People aged 70 or younger with aphasia for at least six months after stroke in Germany",
+    "intervention": "Three weeks of intensive speech and language therapy compared with waiting for therapy",
+    "limitation": "This comparison cannot establish a minimum effective dose or outcomes for people over 70.",
+    "outcomes": [
+      {
+        "topic": "conversation",
+        "measure": "Verbal communication in everyday scenarios after three weeks",
+        "direction": "benefit",
+        "finding": "The intensive therapy group improved more on the everyday communication test than the group waiting for therapy."
+      }
+    ],
+    "permission": "bibliography-and-original-notes",
+    "status": "educational"
+  },
+  {
+    "pmid": "27245310",
+    "doi": "10.1002/14651858.CD000425.pub4",
+    "authors": "Brady MC et al.",
+    "date": "2016-06",
+    "title": "Speech and language therapy for aphasia following stroke",
+    "design": "Cochrane systematic review of randomised trials",
+    "population": "People with aphasia after stroke across 57 trials in the review",
+    "intervention": "Speech and language therapy compared with no therapy in a subset of trials",
+    "limitation": "Trials varied in their programmes and measures. The benefit at later follow-up was uncertain.",
+    "outcomes": [
+      {
+        "topic": "conversation",
+        "measure": "Functional communication after therapy",
+        "direction": "benefit",
+        "finding": "Across trials comparing therapy with no therapy, the review found better functional communication after therapy."
+      },
+      {
+        "topic": "literacy",
+        "measure": "Reading and writing after therapy",
+        "direction": "benefit",
+        "finding": "The review found better reading and writing outcomes with therapy than with no therapy."
+      }
+    ],
+    "permission": "bibliography-and-original-notes",
+    "status": "educational"
+  }
+]

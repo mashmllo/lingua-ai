@@ -88,6 +88,10 @@ Use in-memory/test adapters first. Add PostgreSQL migrations, object storage and
 4. Keep AAC accessible without a model provider or a practice score.
 5. Defer exact dependency versions and locking until each application is scaffolded and tested.
 
+## Phase 7 · Knowledge
+
+The [importer](apps/api/ingest.py) stages rights-declared local PubMed XML in private storage. Only an explicitly selected educational snapshot enters the [outcome index](apps/api/evidence.py). POST `/api/evidence` combines lexical and dictionary concept matches, checks query coverage, reranks outcomes and groups differing directions for comparison. Each result carries a PubMed link and generated citation. No imported content changes practice protocols. See the [review workflow](docs/evidence.md).
+
 ## Phase 6 · Connect
 
 The studio embeds the same self-contained HTML board offered for download. A same-origin frame exposes the editor to the React practice partner. The partner keeps matched detail indices in memory and sends no turns to the Coach or Analytics. Optional microphone input uses the existing speech lab and waits for confirmation. The standalone file has no network dependencies or microphone feature. Speech output selects a browser voice marked local for the selected language, with a written fallback.

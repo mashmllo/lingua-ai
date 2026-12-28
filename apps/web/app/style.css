@@ -556,3 +556,49 @@ nav a[aria-current] {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+.evidence form div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+}
+.evidence input {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 16em;
+  font: inherit;
+  margin: 0;
+  border: 1px solid #56746a;
+  border-radius: 12px;
+  height: auto;
+  padding: 0.8em;
+}
+.evidence .hint {
+  display: block;
+  border: 0;
+  color: inherit;
+}
+.evidence .hint strong {
+  display: block;
+}
+.contrast .evidence .hint {
+  background: white;
+  border: 1px solid;
+}
+.finding {
+  padding: 1.3em 0;
+  border-top: 1px solid #97afa4;
+}
+.finding h3 {
+  margin: 0.45em 0;
+}
+.finding details {
+  margin: 1em 0;
+}
+.finding dt {
+  font-weight: 700;
+}
+.finding dd {
+  margin: 0 0 0.8em;
+}

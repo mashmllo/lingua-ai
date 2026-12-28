@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
 import Connect from "./connect";
+import Knowledge from "./knowledge";
 import SpeechLab from "./speech-lab";
 import { Practice, Report, NextPlan, pool } from "./practice";
 import { restore, goals, type Journal } from "./coach";
@@ -481,19 +482,7 @@ export default function Studio() {
                 setMessage={setMessage}
               />
             )}
-            {page === 6 && (
-              <>
-                <p>Start with these professional resources from ASHA.</p>
-                <a href="https://www.asha.org/practice-portal/clinical-topics/aphasia/">
-                  Understanding aphasia ↗
-                </a>
-                <p>
-                  <a href="https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/">
-                    Communication alternatives ↗
-                  </a>
-                </p>
-              </>
-            )}
+            {page === 6 && <Knowledge />}
             {page === 7 && (
               <>
                 <p>

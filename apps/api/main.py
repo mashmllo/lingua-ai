@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool, model_validator
 from sqlalchemy import text
 
 from .db import database, migrate
-from . import speech, language
+from . import speech, language, evidence
 from starlette.concurrency import run_in_threadpool
 
 TTL = 7 * 86400
@@ -132,6 +132,15 @@ async def audit(request: Request, next_handler):
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     return JSONResponse({"detail": "Check the supplied fields and supported choices."}, 422)
+
+
+class EvidenceQuery(Strict):
+    query: str = Field(min_length=1, max_length=180, pattern=r"\S")
+
+
+@app.post("/api/evidence")
+def lookup(body: EvidenceQuery):
+    return evidence.search(body.query)
 
 
 @app.get("/api/health")

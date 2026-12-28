@@ -121,3 +121,14 @@ def test_public_sample_if_available():
     joined = acoustics(raw + bytes(16000) + raw)
     assert joined["gaps"]
     assert joined["articulation_seconds"] < joined["span"]
+
+
+def test_evidence_search(client):
+    url = "/api/evidence"
+    result = client.post(url, json={"query": "Does computer practice improve conversation?"}).json()
+    assert result["snapshot"].startswith("v1-")
+    finding, = result["results"]
+    assert finding["direction"] == "unclear"
+    assert finding["url"] == "https://pubmed.ncbi.nlm.nih.gov/31397288/"
+    for value in (" ", "x" * 181):
+        assert client.post(url, json={"query": value}).status_code == 422

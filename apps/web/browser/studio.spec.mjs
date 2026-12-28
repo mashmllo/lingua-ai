@@ -398,3 +398,31 @@ test("Connect never selects a remote voice", async ({ page }) => {
   );
   await expect(page.locator("body")).not.toHaveAttribute("data-spoke", "yes");
 });
+
+test("Knowledge distinguishes outcomes, cites sources and abstains", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + "#knowledge");
+  await page.getByRole("button", { name: "Everyday communication" }).click();
+  await expect(page.getByText(/Mixed findings/)).toBeVisible();
+  await expect(page.locator(".finding")).toHaveCount(3);
+  const query = page.getByLabel("Research question or keywords");
+  await query.fill("Does computer practice improve conversation?");
+  await query.press("Enter");
+  await expect(page.locator(".finding")).toHaveCount(1);
+  await expect(page.getByText(/did not show/)).toBeVisible();
+  await page.getByText("Study details and citation").click();
+  await expect(page.getByText(/doi:10.1016/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /View PubMed/ })).toHaveAttribute(
+    "href",
+    "https://pubmed.ncbi.nlm.nih.gov/31397288/",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await query.fill("aphasia in toddlers");
+  await query.press("Enter");
+  await expect(page.getByText(/Insufficient evidence/)).toBeVisible();
+  await expect(page.locator(".finding")).toHaveCount(0);
+});
