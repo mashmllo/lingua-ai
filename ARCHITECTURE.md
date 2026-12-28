@@ -87,3 +87,9 @@ Use in-memory/test adapters first. Add PostgreSQL migrations, object storage and
 3. Preserve uncertainty and provenance at module boundaries.
 4. Keep AAC accessible without a model provider or a practice score.
 5. Defer exact dependency versions and locking until each application is scaffolded and tested.
+
+## Phase 6 · Connect
+
+The studio embeds the same self-contained HTML board offered for download. A same-origin frame exposes the editor to the React practice partner. The partner keeps matched detail indices in memory and sends no turns to the Coach or Analytics. Optional microphone input uses the existing speech lab and waits for confirmation. The standalone file has no network dependencies or microphone feature. Speech output selects a browser voice marked local for the selected language, with a written fallback.
+
+Drafts and unsaved pins live in memory. Only explicit device saves write shortcuts to localStorage under `lingua.connect.pins.v1`. This browser-level store is independent of account deletion and sign-out. Erase all pins removes the local copy. Downloading the static board does not export pins or drafts. Storage for file URLs varies by browser.

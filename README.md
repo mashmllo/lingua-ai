@@ -29,6 +29,12 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
+## Phase 6 · Connect (v0.3.0)
+
+Run `npm.cmd run dev` and open [AAC](http://127.0.0.1:3000/#aac). Choose **Practise a conversation**, select **Tea**, then **Send to partner**. Try answering the follow-up with just “hot”. Eight English situations accept text, symbol choices or confirmed speech. The partner uses limited word rules and can misunderstand requests.
+
+**My board** offers English, Mandarin and Malay tiles. **Download offline board** saves a standalone HTML file with standard tiles. Voice output requires a matching local browser voice. Explicitly saved pins are shared across local accounts on this browser and survive sign-out and account deletion. Use **Erase all pins** on each board to clear them. Use only fictional content. See [Lesson 6](docs/learning-journal/phase-06.md).
+
 ## Phase 5 · Adaptive coach
 
 After [setup](docs/development.md), run `npm.cmd run dev` and open [Practice](http://127.0.0.1:3000/#practice). Choose **Find a word** or **Understand a message**, then **Start coach**. Each four-item round adjusts the next prompt using transparent rules. The [lesson](docs/learning-journal/phase-05.md) explains the choices. Resume an interrupted coach round in the same tab or clear the last five rounds from Analytics. The coach uses local templates and has no model key requirement.

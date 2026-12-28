@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
+import Connect from "./connect";
 import SpeechLab from "./speech-lab";
 import { Practice, Report, NextPlan, pool } from "./practice";
 import { restore, goals, type Journal } from "./coach";
@@ -473,33 +474,12 @@ export default function Studio() {
               </>
             )}
             {page === 4 && (
-              <>
-                <label htmlFor="message">Edit your message</label>
-                <textarea
-                  id="message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-                {[
-                  "Yes",
-                  "No",
-                  "I need",
-                  "water",
-                  "a break",
-                  "help",
-                  "please",
-                  "Thank you",
-                ].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setMessage((m) => (m + " " + s).trim())}
-                  >
-                    {s}
-                  </button>
-                ))}
-                <button onClick={() => setMessage("")}>Clear</button>
-                <p>Your message stays in this tab.</p>
-              </>
+              <Connect
+                large={prefs.large}
+                contrast={prefs.contrast}
+                message={message}
+                setMessage={setMessage}
+              />
             )}
             {page === 6 && (
               <>

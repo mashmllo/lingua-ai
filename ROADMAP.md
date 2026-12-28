@@ -9,8 +9,8 @@ The [original supplied roadmap](docs/planning/original-roadmap.md) is preserved 
 | 3 | 5–6 | Speech and language adapters with provenance | Local baseline, see [Lesson 3](docs/learning-journal/phase-03.md) |
 | 4 | 7–8 | Exercise engine and aphasia-oriented synthetic demo | [Local demo](docs/learning-journal/phase-04.md) |
 | 5 | 9–10 | Constrained autonomous session workflow | [Local rule-based coach](docs/learning-journal/phase-05.md) |
-| 6 | 11–12 | Functional scenarios and independent AAC board | Next |
-| 7 | 13–14 | Versioned evidence ingestion and retrieval | Planned |
+| 6 | 11–12 | Functional scenarios and independent AAC board | [Local v0.3.0](docs/learning-journal/phase-06.md) |
+| 7 | 13–14 | Versioned evidence ingestion and retrieval | Next |
 | 8 | 15–16 | Mandarin and code-switching research prototype | Planned |
 | 9 | 17–18 | Extended domains and educational Academy | Optional expansion |
 | 10 | 19–20 | Seeded experiments and benchmarking | Planned |

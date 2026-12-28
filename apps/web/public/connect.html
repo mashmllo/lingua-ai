@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LINGUA Connect · Communication board</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #173d37;
+      background: #fafaf6;
+      font: 17px/1.5 system-ui;
+      overflow-wrap: anywhere;
+    }
+    main {
+      max-width: 56rem;
+      margin: auto;
+      padding: 6px;
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: white;
+      padding: 0.6em;
+      border-radius: 12px;
+      border: 1px solid #75948d;
+      max-width: 100%;
+      min-height: 46px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: currentColor;
+    }
+    :focus-visible {
+      outline: 3px solid #b34900;
+      outline-offset: 2px;
+    }
+    textarea {
+      width: 100%;
+      display: block;
+      margin: 0.4em 0;
+    }
+    .row,
+    #suggestions,
+    #saved {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45em;
+      align-items: center;
+    }
+    #tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(8em, 100%), 1fr));
+      gap: 0.5em;
+      margin: 1em 0;
+    }
+    #tiles button {
+      background: #e1f2ea;
+      border-color: #aacbc1;
+    }
+    #tiles span {
+      display: block;
+      font-size: 1.6em;
+    }
+    #send,
+    #speak {
+      background: #145549;
+      color: white;
+    }
+    #suggestions button {
+      background: #fff4dd;
+    }
+    #suggestions:not(:empty),
+    #saved:not(:empty) {
+      margin-top: 0.7em;
+    }
+    summary {
+      cursor: pointer;
+      padding: 0.7em 0;
+    }
+    body.contrast,
+    body.contrast :is(button, select, textarea) {
+      background: black !important;
+      color: white !important;
+      border-color: white !important;
+    }
+    [hidden] {
+      display: none;
+    }
+  </style>
+  <main>
+    <h1>LINGUA Connect</h1>
+    <div class="row">
+      <label for="language">Vocabulary</label>
+      <select id="language">
+        <option value="en-SG">English</option>
+        <option value="zh-SG">中文</option>
+        <option value="ms-SG">Bahasa Melayu</option>
+      </select>
+    </div>
+    <label for="message">Edit your message</label>
+    <textarea id="message" rows="2" autocomplete="off"></textarea>
+    <div class="row">
+      <button id="send" hidden>Send to partner</button
+      ><button id="speak">Speak</button><button id="stop">Stop voice</button
+      ><button id="clear">Clear</button>
+    </div>
+    <div role="status" id="status"></div>
+    <div id="suggestions" role="group" aria-label="Suggested completions"></div>
+    <div id="saved" role="group" aria-label="My shortcuts"></div>
+    <div id="tiles" role="group" aria-label="Communication tiles"></div>
+    <details>
+      <summary>Customise my board</summary>
+      <p>
+        Type a frequent message above and pin it as a shortcut. Pins stay in
+        memory unless you save them on this device. Anyone using this browser
+        profile may see saved pins, even after sign out. Use fictional examples.
+      </p>
+      <div class="row">
+        <button id="pin">Pin message</button
+        ><button id="save">Save pins on device</button
+        ><button id="forget">Erase all pins</button>
+      </div>
+      <div id="edit"></div>
+      <div role="status" id="notice"></div>
+    </details>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const box = get("message"),
+      language = get("language"),
+      statusLine = get("status");
+    const words = [
+      ["✅", "Yes", "是", "Ya"],
+      ["✋", "No", "不", "Tidak"],
+      ["🆘", "Help", "帮忙", "Tolong"],
+      ["💧", "Water", "水", "Air"],
+      ["🚻", "Toilet", "厕所", "Tandas"],
+      ["⏸️", "I need a break", "我想休息", "Saya perlu berehat"],
+      ["🐢", "Please slow down", "请慢一点", "Tolong perlahan sedikit"],
+      ["🙏", "Thank you", "谢谢", "Terima kasih"],
+      ["💬", "I want", "我想要", "Saya mahu"],
+      ["🔁", "Please repeat", "请再说一遍", "Tolong ulang"],
+      ["🍚", "Food", "食物", "Makanan"],
+      ["🤝", "I need help", "我需要帮助", "Saya perlukan bantuan"],
+    ];
+    const phrases = [
+      [
+        "I want water",
+        "I want food",
+        "I need a break",
+        "I need help",
+        "Please repeat",
+        "Please slow down",
+      ],
+      [
+        "我想要水",
+        "我想要食物",
+        "我想休息",
+        "我需要帮助",
+        "请再说一遍",
+        "请慢一点",
+      ],
+      [
+        "Saya mahu air",
+        "Saya mahu makanan",
+        "Saya perlu berehat",
+        "Saya perlukan bantuan",
+        "Tolong ulang",
+        "Tolong perlahan sedikit",
+      ],
+    ];
+    const key = "lingua.connect.pins.v1";
+    let pins = [];
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(data))
+        pins = data.filter(
+          (p) => typeof p?.text === "string" && typeof p.lang === "string",
+        );
+    } catch {}
+    function button(parent, text, action, symbol) {
+      const b = document.createElement("button");
+      if (symbol) {
+        const icon = document.createElement("span");
+        icon.ariaHidden = "true";
+        icon.textContent = symbol;
+        b.append(icon);
+      }
+      b.append(text);
+      b.onclick = action;
+      get(parent).append(b);
+      return b;
+    }
+    function suggest() {
+      statusLine.textContent = "";
+      get("suggestions").replaceChildren();
+      const start = box.value.trim().toLowerCase();
+      if (!start) return;
+      for (const phrase of phrases[language.selectedIndex]
+        .filter(
+          (p) => p.toLowerCase().startsWith(start) && p.toLowerCase() !== start,
+        )
+        .slice(0, 3))
+        button("suggestions", phrase, () => set(phrase));
+    }
+    function set(value) {
+      box.value = value;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function append(text) {
+      set(
+        (
+          box.value.trim() +
+          (language.selectedIndex === 1 ? "" : " ") +
+          text
+        ).trim(),
+      );
+    }
+    function render() {
+      get("tiles").replaceChildren();
+      const index = language.selectedIndex + 1;
+      for (const [symbol, label] of JSON.parse(
+        document.body.dataset.choices || "[]",
+      ))
+        button("tiles", label, () => append(label), symbol).lang = "en";
+      for (const row of words)
+        button("tiles", row[index], () => append(row[index]), row[0]).lang =
+          language.value;
+      box.lang = language.value;
+      get("saved").replaceChildren();
+      get("edit").replaceChildren();
+      for (const pin of pins) {
+        if (pin.lang === language.value)
+          button("saved", pin.text, () => append(pin.text)).lang = pin.lang;
+        button("edit", "Remove “" + pin.text + "”", () => {
+          pins = pins.filter((p) => p !== pin);
+          render();
+          get("notice").textContent = "Save pins to update the device copy.";
+        });
+      }
+      suggest();
+    }
+    new MutationObserver(render).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-choices"],
+    });
+    language.onchange = render;
+    box.oninput = suggest;
+    get("clear").onclick = () => {
+      set("");
+      box.focus();
+    };
+    get("pin").onclick = () => {
+      const text = box.value.trim();
+      if (!text) return (get("notice").textContent = "Enter a message first.");
+      if (!pins.some((p) => p.lang === language.value && p.text === text))
+        pins.push({ lang: language.value, text });
+      render();
+      get("notice").textContent = "Pinned in memory.";
+    };
+    function save(erase) {
+      try {
+        if (erase) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(pins));
+        get("notice").textContent = erase
+          ? "Pins erased."
+          : "Pins saved on this device.";
+      } catch {
+        get("notice").textContent =
+          "Device storage unavailable. Changes only apply to this page.";
+      }
+    }
+    get("save").onclick = () => save(false);
+    get("forget").onclick = () => {
+      pins = [];
+      render();
+      save(true);
+    };
+    get("stop").onclick = () => window.speechSynthesis?.cancel();
+    window.addEventListener("pagehide", get("stop").onclick);
+    get("speak").onclick = () => {
+      if (!box.value.trim())
+        return (statusLine.textContent = "Enter a message first.");
+      const synth = window.speechSynthesis;
+      const voice = synth
+        ?.getVoices()
+        .find(
+          (v) =>
+            v.localService &&
+            v.lang.split(/[-_]/)[0] === language.value.slice(0, 2),
+        );
+      if (!voice)
+        return (statusLine.textContent =
+          "No matching local voice available. You can show the written message.");
+      synth.cancel();
+      const speech = new SpeechSynthesisUtterance(box.value);
+      speech.voice = voice;
+      speech.lang = voice.lang;
+      speech.onerror = () =>
+        (statusLine.textContent =
+          "Speech stopped or unavailable. Your message is still here.");
+      synth.speak(speech);
+    };
+    render();
+  </script>
+</html>

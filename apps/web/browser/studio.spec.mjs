@@ -315,3 +315,86 @@ test("coach keeps the level after skipped and uncertain responses", async ({
   await expect(page.getByText("Fixed practice")).toBeVisible();
   await expect(page.getByText("Coach progress")).toHaveCount(0);
 });
+
+test("Connect repairs a request and keeps the independent draft", async ({
+  page,
+}) => {
+  await page.goto(base + "#aac");
+  const board = page.frameLocator('iframe[title="Communication board"]');
+  const box = board.getByLabel("Edit your message");
+  const tile = (name) => board.getByRole("button", { name, exact: true });
+  await tile("I want").click();
+  await tile("I want water").click();
+  await page.getByText("Practise a conversation").click();
+  await tile("Tea").click();
+  await tile("Send to partner").click();
+  await expect(page.getByText(/Hot or iced/)).toBeVisible();
+  await box.fill("hot please");
+  await tile("Send to partner").click();
+  await expect(page.getByText(/Both details matched/)).toBeVisible();
+  await page.getByText("Next situation").click();
+  await expect(page.getByText("Find a blue shirt.")).toBeVisible();
+  await page.getByText("My board", { exact: true }).click();
+  await expect(box).toHaveValue("I want water");
+  await board.getByText("Customise my board").click();
+  await tile("Pin message").click();
+  await tile("Save pins on device").click();
+  await page.reload();
+  await expect(board.locator("#saved")).toContainText("I want water");
+  await expect(box).toHaveValue("");
+  await board.getByText("Customise my board").click();
+  await tile("Erase all pins").click();
+  await page.reload();
+  await expect(board.locator("#saved")).toBeEmpty();
+});
+test("downloaded Connect works offline", async ({ page, context }, info) => {
+  const { pathToFileURL } = await import("node:url");
+  await page.goto(base + "#aac");
+  const pending = page.waitForEvent("download");
+  await page.getByText("Download offline board").click();
+  const file = info.outputPath("offline.html");
+  await (await pending).saveAs(file);
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(file).href);
+  await page.getByLabel("Vocabulary").selectOption("zh-SG");
+  await page.getByText("水", { exact: false }).first().click();
+  await expect(page.getByLabel("Edit your message")).toHaveValue("水");
+  await page.getByText("Clear", { exact: true }).click();
+  await page.getByLabel("Vocabulary").selectOption("ms-SG");
+  await page.getByRole("button", { name: "Air", exact: true }).click();
+  await expect(page.getByLabel("Edit your message")).toHaveValue("Air");
+});
+
+test("Connect only sends reviewed speech", async ({ page }) => {
+  test.skip(!process.env.LINGUA_TEST_WAV, "Public recording required");
+  await page.goto(base + "#aac");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  await hit("Practise a conversation");
+  await hit("Use microphone");
+  await page.getByLabel(/Allow one recording/).check();
+  await hit("Record");
+  await expect(page.getByText(/Recording · 3 s/)).toBeVisible({
+    timeout: 10000,
+  });
+  await hit("Stop recording");
+  await page.getByText(/Analyse recording/).click();
+  await page.getByLabel(/Check or correct/).fill("tea hot");
+  await expect(page.getByText(/Both details matched/)).toHaveCount(0);
+  await hit("Confirm my answer");
+  await expect(page.getByText(/Both details matched/)).toBeVisible();
+});
+
+test("Connect never selects a remote voice", async ({ page }) => {
+  await page.goto(base + "connect.html");
+  await page.evaluate(() => {
+    const synth = window.speechSynthesis;
+    synth.getVoices = () => [{ lang: "en-US", localService: false }];
+    synth.speak = () => (document.body.dataset.spoke = "yes");
+  });
+  await page.getByLabel("Edit your message").fill("Tea");
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByRole("status").first()).toContainText(
+    "No matching local voice",
+  );
+  await expect(page.locator("body")).not.toHaveAttribute("data-spoke", "yes");
+});
