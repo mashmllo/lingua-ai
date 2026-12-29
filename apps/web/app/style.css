@@ -658,3 +658,97 @@ nav a[aria-current] {
   background: white;
   border: 1px solid black;
 }
+
+.academy .controls > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.academy select {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+  min-height: 46px;
+  padding: 0.45em;
+  color: inherit;
+  border: 1px solid #638477;
+  border-radius: 10px;
+  background: white;
+}
+.academy progress {
+  max-width: 100%;
+  accent-color: #174f44;
+}
+.academy .round h2 {
+  margin: 0.25em 0 0.6em;
+}
+.academy .round p {
+  max-width: 57ch;
+}
+.academy .round fieldset {
+  margin-block: 1.5em;
+}
+.academy .round label {
+  display: flex;
+  align-items: flex-start;
+}
+.academy .round input {
+  flex: none;
+  margin-top: 0.25em;
+}
+.academy .feedback {
+  border-left: 4px solid currentColor;
+  padding-left: 1em;
+  margin-bottom: 1em;
+}
+.academy button {
+  max-width: 100%;
+}
+.experiment {
+  padding: clamp(0.65em, 2vw, 1.3em);
+  background: white;
+  border: 1px solid #96b6ad;
+  border-radius: 16px;
+}
+.experiment h3 {
+  margin-top: 0;
+}
+.experiment .units {
+  display: flex;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.experiment .units span {
+  background: #e4eef8;
+  border-radius: 10px;
+  padding: 0.6em;
+}
+.experiment .units strong {
+  display: block;
+}
+.experiment table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+.experiment th,
+.experiment td {
+  padding: 0.45em 0.1em;
+  border-bottom: 1px solid #96b6ad;
+}
+.experiment svg {
+  width: 100%;
+  max-width: 32em;
+  height: auto;
+  display: block;
+}
+.academy .experiment label {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25em;
+}
+.contrast .experiment,
+.contrast .experiment .units span {
+  background: white;
+  border: 1px solid black;
+}

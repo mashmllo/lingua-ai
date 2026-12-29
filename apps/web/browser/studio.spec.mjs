@@ -131,6 +131,8 @@ test.describe("optional public speech fixture", () => {
       timeout: 15000,
     });
     await expect(page.locator("#sample")).toHaveValue("go forward ten meters");
+    await page.getByText("Pitch and sound timing").click();
+    await expect(page.getByText(/Quiet intervals ·/)).toBeVisible();
     await expect(page.getByText("What the software found")).toHaveCount(0);
     await page.locator("#sample").fill("Go forward ten metres");
     await expect(
@@ -488,4 +490,70 @@ test("Languages refuses remote dictation and waits for a confirmed draft", async
   await expect(page.getByText("Details matched")).toHaveCount(0);
   await page.getByText("Compare reply").click();
   await expect(page.getByText("Details matched")).toHaveCount(2);
+});
+
+test("Academy tracks learning separately and supports review", async ({
+  page,
+}) => {
+  await page.goto(base + "#academy");
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const radio = page.getByRole("radio");
+  await radio.first().check();
+  await expect(page.getByText("Take another look.")).toBeVisible();
+  await expect(page.getByText("0 of 13 complete")).toBeVisible();
+  const answers = [1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1];
+  for (const [index, correct] of answers.entries()) {
+    await radio.nth(correct).check();
+    await expect(page.getByText("That fits the example.")).toBeVisible();
+    await expect(
+      page.getByText(index + 1 + " of 13 complete", { exact: true }),
+    ).toBeVisible();
+    if (index < 12) await button("Next lesson").click();
+  }
+  await expect(page.getByText(/completed all 13 lessons/)).toBeVisible();
+  await page.getByRole("link", { name: "Practice", exact: true }).click();
+  await page.getByRole("link", { name: "Academy", exact: true }).click();
+  await expect(page.getByText("13 of 13 complete")).toBeVisible();
+  await button("Reset lesson progress").click();
+  await expect(page.getByText("0 of 13 complete")).toBeVisible();
+});
+
+test("Academy speech experiments work at phone width without recording", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + "#academy");
+  const hit = (name) => page.getByRole("button", { name, exact: true }).click();
+  const check = async () =>
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+  await hit("Dysarthria");
+  await expect(page.getByText(/3 of 5 words matched/)).toBeVisible();
+  await hit("Listener 3");
+  await expect(
+    page.getByText(/4 of 5 words matched · 1 unclear/),
+  ).toBeVisible();
+  await check();
+  await hit("Apraxia of speech");
+  await hit("4 attempts");
+  await expect(page.getByText(/different labels · 2, 3/)).toBeVisible();
+  await check();
+  await hit("Voice and pitch");
+  await hit("Rising");
+  await expect(page.getByText(/130 to 215 Hz/)).toBeVisible();
+  await hit("Missing data");
+  await expect(page.getByText(/Too few pitch estimates/)).toBeVisible();
+  await check();
+  await hit("Fluency and stuttering");
+  await page.getByLabel(/2 · I /).selectOption("Repeated word");
+  await expect(page.getByText("Repeated word · 1")).toBeVisible();
+  await hit("Clear labels");
+  await expect(page.getByText("Unmarked · 5")).toBeVisible();
+  await check();
+  await page.getByLabel("Explore a lesson").selectOption("11");
+  await expect(
+    page.getByRole("heading", { name: "Swallowing anatomy" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /record/i })).toHaveCount(0);
 });

@@ -29,6 +29,12 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
+## Phase 9 · Speech science and Academy
+
+Open [Academy](http://127.0.0.1:3000/#academy) after starting the studio with `npm.cmd run dev`. Try **Dysarthria** to compare listeners, **Apraxia of speech** to explore repeated syllables, **Voice and pitch** to read a frequency plot or **Fluency and stuttering** to label fictional events. Each of the 13 lessons includes an explanation, a case or demonstration, a question with feedback and a source. Progress clears on reload.
+
+The [lesson notes](docs/learning-journal/phase-09.md) explain what these observations can tell us. Academy collects no recordings. Child examples are fictional and swallowing content covers anatomy only. The existing adult [Research Lab](http://127.0.0.1:3000/#research-lab) also shows frequency range and total quiet time under **Pitch and sound timing**.
+
 ## Phase 8 · Languages (v0.4.0)
 
 After [setup](docs/development.md), run `npm.cmd run dev` and open [Languages](http://127.0.0.1:3000/#languages). Select **Try a mixed example**, then **Compare reply**. Switch prompts between Singapore English and Mandarin across six activities. Settings saves the starting prompt language. Coach remains in English.

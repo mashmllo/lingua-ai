@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square } from "lucide-react";
+import { TrackSummary } from "./observations";
 
 type Timing = { start: number; end: number };
 type Speech = {
@@ -265,6 +266,7 @@ export default function SpeechLab({
           </p>
           <details>
             <summary>Pitch and sound timing</summary>
+            <TrackSummary track={a} />
             <p>
               Pitch estimates in Hz over time. Blank intervals have no reliable
               estimate.

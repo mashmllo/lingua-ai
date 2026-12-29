@@ -88,6 +88,12 @@ Use in-memory/test adapters first. Add PostgreSQL migrations, object storage and
 4. Keep AAC accessible without a model provider or a practice score.
 5. Defer exact dependency versions and locking until each application is scaffolded and tested.
 
+## Phase 9 · Academy
+
+[Academy](apps/web/app/academy.tsx) renders the [lesson library](apps/web/app/lessons.ts) and optional interactive demonstrations. The studio holds the selected lesson and completed lesson indices in React memory so learners can switch views. Changing lessons clears the current demonstration and selected answer. Reloading clears progress. No Academy content is submitted to the API or Coach.
+
+The [observation functions](apps/web/app/speech-observations.ts) compare aligned word or syllable labels, count annotations and summarise frequency estimates and quiet intervals. The Research Lab reuses the frequency and timing summary with existing acoustic data. Academy uses fictional samples exclusively. Neither path estimates diagnosis or severity. Child and swallowing lessons have no recording, assessment or treatment workflow.
+
 ## Phase 8 · Languages
 
 The [language registry](apps/web/app/languages.ts) pairs parallel prompts with shared concept IDs, local expressions, phonetic hints and speech locale preferences. Text analysis splits scripts and applies English word lookup or longest-known Mandarin forms. Unknown tokens interrupt switch counting and prevent a match. A result compares English, Mandarin and bilingual coverage rules on the same text. This constrained model cannot distinguish all languages that share a script, identify a speaker's accent or assess language impairment.

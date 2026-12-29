@@ -22,6 +22,7 @@ import Knowledge from "./knowledge";
 import LanguageLab from "./language-lab";
 import { languages, type Locale } from "./languages";
 import SpeechLab from "./speech-lab";
+import Academy from "./academy";
 import { Practice, Report, NextPlan, pool } from "./practice";
 import { restore, goals, type Journal } from "./coach";
 const coachKey = "lingua.coach.v1";
@@ -85,6 +86,8 @@ async function request(path: string, method = "POST", body?: unknown) {
 }
 export default function Studio() {
   const [journal, setJournal] = useState<Journal>({ history: [] });
+  const [lesson, setLesson] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [scope, setScope] = useState("");
   const [storageMessage, setStorageMessage] = useState("");
   function saveJournal(j: Journal) {
@@ -403,6 +406,12 @@ export default function Studio() {
                     Compare English, Mandarin and mixed responses
                   </a>
                 </p>
+                <p>
+                  <a href="#academy">
+                    Explore motor speech, voice and fluency with fictional
+                    examples
+                  </a>
+                </p>
                 <SpeechLab />
                 <h2>Fictional response checks</h2>
                 <p>
@@ -506,20 +515,12 @@ export default function Studio() {
                 <p role="status">Preparing languages…</p>
               ))}
             {page === 7 && (
-              <>
-                <p>
-                  Speech is how we produce spoken sounds. Language lets us
-                  express and understand ideas. A person can communicate a
-                  request by pointing to a picture of water.
-                </p>
-                <details>
-                  <summary>Did the person need to speak?</summary>
-                  <p>
-                    No. The picture carried the message. Try building one on the{" "}
-                    <a href="#aac">AAC board</a>.
-                  </p>
-                </details>
-              </>
+              <Academy
+                index={lesson}
+                choose={setLesson}
+                done={completedLessons}
+                complete={setCompletedLessons}
+              />
             )}
             {(page === 8 || page === 9) && (
               <>
@@ -561,7 +562,7 @@ export default function Studio() {
                   <label key={k}>
                     <input
                       type="checkbox"
-                        disabled={!ready || busy}
+                      disabled={!ready || busy}
                       checked={draft[k]}
                       onChange={() => setDraft({ ...draft, [k]: !draft[k] })}
                     />
