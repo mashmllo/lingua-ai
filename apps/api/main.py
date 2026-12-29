@@ -33,7 +33,7 @@ class Strict(BaseModel):
 
 
 class Preferences(Strict):
-    language: Literal["en-SG"]
+    language: Literal["en-SG", "zh-SG"]
     mode: Literal["text", "selection"]
     large: StrictBool
     contrast: StrictBool

@@ -602,3 +602,59 @@ nav a[aria-current] {
 .finding dd {
   margin: 0 0 0.8em;
 }
+
+.bilingual .prompt {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  flex-wrap: wrap;
+  margin: 1em 0;
+}
+.bilingual .prompt span {
+  font-size: 2.5em;
+}
+.bilingual .prompt h2 {
+  margin: 0;
+  flex: 1 1 12em;
+}
+.bilingual textarea {
+  color: inherit;
+  background: white;
+  border: 1px solid #648579;
+  border-radius: 12px;
+}
+.bilingual summary {
+  padding: 0.6em 0;
+  text-decoration: underline;
+}
+.bilingual .tokens {
+  display: flex;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.bilingual .tokens span {
+  padding: 0.5em 0.8em;
+  background: #fff4dd;
+  border-radius: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bilingual .tokens b {
+  display: block;
+}
+.bilingual dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4em;
+  border-bottom: 1px solid #9db3ac;
+  padding: 0.7em 0;
+}
+.bilingual dd {
+  font-weight: 650;
+  margin: 0;
+}
+.contrast .bilingual .tokens span {
+  background: white;
+  border: 1px solid black;
+}

@@ -88,6 +88,12 @@ Use in-memory/test adapters first. Add PostgreSQL migrations, object storage and
 4. Keep AAC accessible without a model provider or a practice score.
 5. Defer exact dependency versions and locking until each application is scaffolded and tested.
 
+## Phase 8 · Languages
+
+The [language registry](apps/web/app/languages.ts) pairs parallel prompts with shared concept IDs, local expressions, phonetic hints and speech locale preferences. Text analysis splits scripts and applies English word lookup or longest-known Mandarin forms. Unknown tokens interrupt switch counting and prevent a match. A result compares English, Mandarin and bilingual coverage rules on the same text. This constrained model cannot distinguish all languages that share a script, identify a speaker's accent or assess language impairment.
+
+Only the initial prompt locale is stored through the existing preferences endpoint. The [Languages view](apps/web/app/language-lab.tsx) keeps drafts and results in component memory. It checks browser support for on-device recognition before starting and limits each attempt to 15 seconds. It accepts no cloud fallback and uses only local synthesis voices. Recognition uses one locale at a time and can miss switches. It never sends the transcript to Coach or the English speech lab. Browser tests simulate the speech adapter. Real device and multilingual speaker evaluation remain open.
+
 ## Phase 7 · Knowledge
 
 The [importer](apps/api/ingest.py) stages rights-declared local PubMed XML in private storage. Only an explicitly selected educational snapshot enters the [outcome index](apps/api/evidence.py). POST `/api/evidence` combines lexical and dictionary concept matches, checks query coverage, reranks outcomes and groups differing directions for comparison. Each result carries a PubMed link and generated citation. No imported content changes practice protocols. See the [review workflow](docs/evidence.md).

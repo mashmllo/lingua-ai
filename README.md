@@ -29,6 +29,12 @@ The platform integrates multimodal artificial intelligence, acoustic signal proc
 
 LINGUA is an independent research and educational software prototype. It is not a clinically validated medical device and is not intended to diagnose communication disorders, prescribe treatment or replace qualified speech-language therapists.
 
+## Phase 8 · Languages (v0.4.0)
+
+After [setup](docs/development.md), run `npm.cmd run dev` and open [Languages](http://127.0.0.1:3000/#languages). Select **Try a mixed example**, then **Compare reply**. Switch prompts between Singapore English and Mandarin across six activities. Settings saves the starting prompt language. Coach remains in English.
+
+The prototype compares three text rules using a small bilingual vocabulary. Unknown words leave the response open. Optional speech requires compatible local browser voices or recognition packs. The [lesson](docs/learning-journal/phase-08.md) explores code-switching, word finding and tones. No clinical or accent assessment is performed.
+
 ## Phase 7 · Knowledge
 
 Start both servers with `npm.cmd run dev` after [setup](docs/development.md). Open [Knowledge](http://127.0.0.1:3000/#knowledge) and compare **Word finding** with **Everyday communication**. Five outcome summaries from three publications include PubMed links and limitations. Search uses a small concept dictionary and keyword matches. See [Lesson 7](docs/learning-journal/phase-07.md) and the [local import and review guide](docs/evidence.md).

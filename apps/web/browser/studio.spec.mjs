@@ -74,6 +74,7 @@ test("small screen and accessibility checks on every view", async ({
     "Research Lab",
     "Knowledge",
     "Academy",
+    "Languages",
     "Onboarding",
     "Settings",
   ]) {
@@ -425,4 +426,66 @@ test("Knowledge distinguishes outcomes, cites sources and abstains", async ({
   await query.press("Enter");
   await expect(page.getByText(/Insufficient evidence/)).toBeVisible();
   await expect(page.locator(".finding")).toHaveCount(0);
+});
+
+test("Languages keeps the reply across prompts and remembers the starting language", async ({
+  page,
+}) => {
+  await page.goto(base + "#settings");
+  await page.getByLabel("Mandarin · 华语").check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await page.reload();
+  await page.getByRole("link", { name: "Languages", exact: true }).click();
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await expect(page.getByText("请点一杯热茶。")).toBeVisible();
+  await button("Try a mixed example").click();
+  await button("Singapore English").click();
+  await expect(page.locator("#reply")).toHaveValue("我要 hot tea");
+  await button("Compare reply").click();
+  await expect(
+    page.getByRole("heading", { name: "Possible code-switching" }),
+  ).toBeVisible();
+  await expect(page.getByText("Details matched")).toHaveCount(1);
+  await page.locator("#reply").fill("不要热茶");
+  await expect(page.getByText("Details matched")).toHaveCount(0);
+  await button("Compare reply").click();
+  await expect(page.getByText("Left open", { exact: true })).toHaveCount(3);
+  await button("Next activity").click();
+  await expect(page.locator("#reply")).toHaveValue("");
+  await button("Show hint").click();
+  await expect(page.getByText(/shuǐ/)).toBeVisible();
+});
+
+test("Languages refuses remote dictation and waits for a confirmed draft", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      static available = async ({ processLocally }) =>
+        processLocally && window.hasPack ? "available" : "unavailable";
+      processLocally = false;
+      start() {
+        window.voiceStarted = this.processLocally ? this.lang : "remote";
+        this.onresult({ results: [[{ transcript: "我要热茶" }]] });
+      }
+      abort() {}
+    };
+  });
+  await page.goto(base + "#languages");
+  await page.getByRole("button", { name: "Mandarin · 华语" }).click();
+  await page.getByText("Optional local speech input").click();
+  const record = page.getByText("Allow one local recording");
+  await record.click();
+  await expect(page.getByText(/Local recognition unavailable/)).toBeVisible();
+  expect(await page.evaluate(() => window.voiceStarted)).toBeUndefined();
+  await page.evaluate(() => {
+    window.hasPack = true;
+  });
+  await record.click();
+  await expect(page.locator("#reply")).toHaveValue("我要热茶");
+  expect(await page.evaluate(() => window.voiceStarted)).toBe("zh-SG");
+  await expect(page.getByText("Details matched")).toHaveCount(0);
+  await page.getByText("Compare reply").click();
+  await expect(page.getByText("Details matched")).toHaveCount(2);
 });

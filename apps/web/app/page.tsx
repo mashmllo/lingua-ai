@@ -14,10 +14,13 @@ import {
   ArrowUpRight,
   Check,
   SlidersHorizontal,
+  Languages,
 } from "lucide-react";
 import examples from "../../../data/synthetic/response-cases.json";
 import Connect from "./connect";
 import Knowledge from "./knowledge";
+import LanguageLab from "./language-lab";
+import { languages, type Locale } from "./languages";
 import SpeechLab from "./speech-lab";
 import { Practice, Report, NextPlan, pool } from "./practice";
 import { restore, goals, type Journal } from "./coach";
@@ -40,6 +43,7 @@ const pages = [
   "Academy",
   "Settings",
   "Onboarding",
+  "Languages",
 ];
 const icons = [
   House,
@@ -52,9 +56,10 @@ const icons = [
   GraduationCap,
   Settings2,
   SlidersHorizontal,
+  Languages,
 ];
 const defaults = {
-  language: "en-SG",
+  language: "en-SG" as Locale,
   mode: "text",
   contrast: false,
   large: false,
@@ -234,7 +239,8 @@ export default function Studio() {
           LINGUA
         </a>
         <nav aria-label="Main">
-          {pages.slice(0, 9).map((name, i) => {
+          {pages.map((name, i) => {
+            if (name === "Onboarding") return null;
             const Icon = icons[i];
             return (
               <a
@@ -371,6 +377,11 @@ export default function Studio() {
                   : "No checks yet in this tab."}
               </>
             )}
+            {page === 2 && (
+              <p>
+                <a href="#languages">Try English and Mandarin practice</a>
+              </p>
+            )}
             {page === 2 && storageMessage && (
               <p role="status">{storageMessage}</p>
             )}
@@ -387,6 +398,11 @@ export default function Studio() {
               ))}
             {page === 5 && (
               <>
+                <p>
+                  <a href="#languages">
+                    Compare English, Mandarin and mixed responses
+                  </a>
+                </p>
                 <SpeechLab />
                 <h2>Fictional response checks</h2>
                 <p>
@@ -483,6 +499,12 @@ export default function Studio() {
               />
             )}
             {page === 6 && <Knowledge />}
+            {page === 10 &&
+              (ready ? (
+                <LanguageLab initial={prefs.language} />
+              ) : (
+                <p role="status">Preparing languages…</p>
+              ))}
             {page === 7 && (
               <>
                 <p>
@@ -501,11 +523,27 @@ export default function Studio() {
             )}
             {(page === 8 || page === 9) && (
               <>
+                <fieldset disabled={!ready || busy}>
+                  <legend>Starting prompts in Languages</legend>
+                  {Object.values(languages).map((p) => (
+                    <label key={p.locale}>
+                      <input
+                        type="radio"
+                        name="language"
+                        checked={draft.language === p.locale}
+                        onChange={() =>
+                          setDraft({ ...draft, language: p.locale })
+                        }
+                      />
+                      {p.name}
+                    </label>
+                  ))}
+                </fieldset>
                 <p>
-                  Choose how to use the studio. Singapore English is currently
-                  available.
+                  Coach and the main studio use English. You can switch prompts
+                  during bilingual practice.
                 </p>
-                <fieldset>
+                <fieldset disabled={!ready || busy}>
                   <legend>Preferred response</legend>
                   {["text", "selection"].map((m) => (
                     <label key={m}>
@@ -523,6 +561,7 @@ export default function Studio() {
                   <label key={k}>
                     <input
                       type="checkbox"
+                        disabled={!ready || busy}
                       checked={draft[k]}
                       onChange={() => setDraft({ ...draft, [k]: !draft[k] })}
                     />

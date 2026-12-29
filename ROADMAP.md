@@ -11,7 +11,7 @@ The [original supplied roadmap](docs/planning/original-roadmap.md) is preserved 
 | 5 | 9–10 | Constrained autonomous session workflow | [Local rule-based coach](docs/learning-journal/phase-05.md) |
 | 6 | 11–12 | Functional scenarios and independent AAC board | [Local v0.3.0](docs/learning-journal/phase-06.md) |
 | 7 | 13–14 | Versioned evidence ingestion and retrieval | [Local evidence pilot](docs/learning-journal/phase-07.md) |
-| 8 | 15–16 | Mandarin and code-switching research prototype | Next |
+| 8 | 15–16 | Mandarin and code-switching research prototype | [Local v0.4.0](docs/learning-journal/phase-08.md) |
 | 9 | 17–18 | Extended domains and educational Academy | Optional expansion |
 | 10 | 19–20 | Seeded experiments and benchmarking | Planned |
 | 11 | 21–22 | Integration, accessibility, failure and security evaluation | Planned; checks also happen in earlier phases |

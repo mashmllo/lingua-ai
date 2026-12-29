@@ -43,6 +43,12 @@ Run `npm.cmd --prefix apps/web run test:browser` with the local studio running o
 
 The tests accept the upstream [PocketSphinx goforward recording](https://github.com/cmusphinx/pocketsphinx/blob/master/test/data/goforward.raw). Keep this sample outside Git. For the API set LINGUA_TEST_PCM to its absolute path. For the browser set LINGUA_TEST_WAV to a mono 16 kHz signed 16-bit WAV copy. The browser uses a simulated microphone. Without those variables the two recording tests are skipped. Microphone denial and silence tests still run.
 
+## Phase 8 verification
+
+Use [Languages](http://127.0.0.1:3000/#languages) with synthetic replies. The six exercises compare the text against three rule sets. The Edge tests simulate the local recognition API to cover missing packs and draft confirmation. They cannot measure real accent handling. To check an installed voice, select a prompt and choose **Hear prompt**. If a matching local voice is unavailable, keep using the written prompt. On-device recognition is a separate browser feature. See [MDN on local speech support](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static).
+
+On the Phase 8 Windows workstation the locked TypeScript 7.1.2 package lacked its native `tsc.exe` after a clean install. The local fallback used for verification was `npm.cmd install --prefix apps/web --no-save typescript@6.0.3`. This uses the JavaScript compiler without editing the lockfile. A subsequent `npm.cmd ci --prefix apps/web` restores the locked dependencies.
+
 ## Working conventions
 
 - Keep the existing Apache-2.0 licence.

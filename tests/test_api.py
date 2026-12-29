@@ -132,3 +132,11 @@ def test_evidence_search(client):
     assert finding["url"] == "https://pubmed.ncbi.nlm.nih.gov/31397288/"
     for value in (" ", "x" * 181):
         assert client.post(url, json={"query": value}).status_code == 422
+
+
+def test_language_prompt_preference(client):
+    prefs = client.post("/api/session").json()
+    prefs["language"] = "zh-SG"
+    assert client.put("/api/preferences", json=prefs).status_code == 200
+    assert client.post("/api/session").json()["language"] == "zh-SG"
+    assert client.put("/api/preferences", json=dict(prefs, language="xx")).status_code == 422
